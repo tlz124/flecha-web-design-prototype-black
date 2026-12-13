@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0a0a0a">
+
+  <!-- Layout guide:
+       DESKTOP = screens 900px wide and up
+       MOBILE  = screens under 900px wide
+       Elements marked class="only-mobile" or "only-desktop" appear in just one layout. -->
+
+  <title>Flecha Web Design — Websites Built to Move Business Forward</title>
+  <meta name="description" content="Flecha Web Design builds refined, high-performance websites for businesses that expect more from their online presence.">
+  <link rel="icon" type="image/png" href="flecha-logo-final.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Manrope:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="Business_Portfolio.css">
+</head>
+<body>
+
+  <!-- ===================== NAVIGATION ===================== -->
+  <header class="nav" id="nav">
+    <div class="nav__inner container">
+      <a href="#top" class="nav__brand" aria-label="Flecha Web Design home">
+        <img src="flecha-logo-final.png" alt="" class="nav__logo">
+        <span class="nav__wordmark">FLECHA<span class="nav__wordmark-sub">Web Design</span></span>
+      </a>
+
+      <nav class="nav__links" aria-label="Primary">
+        <a href="#services">Services</a>
+        <a href="#work">Work</a>
+        <a href="#process">Process</a>
+        <a href="#engagements">Engagements</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+
+      <a href="#contact" class="btn btn--outline-light nav__cta">Start a Project</a>
+
+      <button class="nav__toggle" id="navToggle" aria-label="Open menu" aria-expanded="false">
+        <span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ===== MOBILE ONLY: full-screen menu ===== -->
+  <div class="mobile-menu only-mobile" id="mobileMenu" aria-hidden="true">
+    <nav class="mobile-menu__links" aria-label="Mobile">
+      <a href="#services"><span>01</span>Services</a>
+      <a href="#work"><span>02</span>Work</a>
+      <a href="#process"><span>03</span>Process</a>
+      <a href="#engagements"><span>04</span>Engagements</a>
+      <a href="#faq"><span>05</span>FAQ</a>
+      <a href="#contact"><span>06</span>Contact</a>
+    </nav>
+    <div class="mobile-menu__footer">
+      <a href="mailto:hello@flechawebdesign.com">hello@flechawebdesign.com</a>
+      <a href="#contact" class="btn btn--light btn--full">Start a Project <span class="arrow">&rarr;</span></a>
+    </div>
+  </div>
+
+  <!-- ===== MOBILE ONLY: sticky bottom call-to-action ===== -->
+  <a href="#contact" class="mobile-cta only-mobile" id="mobileCta" aria-label="Start a project">
+    <span>Start a Project</span>
+    <span class="arrow">&rarr;</span>
+  </a>
+
+  <main id="top">
+
+    <!-- ===================== HERO ===================== -->
+    <section class="hero">
+      <div class="hero__grid-lines" aria-hidden="true">
+        <span></span><span></span><span></span><span></span>
+      </div>
+
+      <div class="container hero__inner">
+        <p class="eyebrow reveal">Independent Web Design Studio &nbsp;/&nbsp; Est. 2026</p>
+
+        <h1 class="hero__title">
+          <span class="line reveal">Websites built</span>
+          <span class="line reveal"><em>to move</em> business</span>
+          <span class="line reveal">forward.</span>
+        </h1>
+
+        <div class="hero__bottom">
+          <p class="hero__lede reveal">
+            Flecha designs and builds refined, high-performance websites for companies
+            that expect their online presence to match the quality of their work.
+          </p>
+          <div class="hero__actions reveal">
+            <a href="#contact" class="btn btn--light">Book a Consultation <span class="arrow">&rarr;</span></a>
+            <a href="#work" class="link-underline">View Selected Work</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero__chevrons" aria-hidden="true">
+        <svg viewBox="0 0 300 120"><polyline points="20,10 70,60 20,110" /><polyline points="110,10 160,60 110,110" /><polyline points="200,10 250,60 200,110" /></svg>
+      </div>
+
+      <a href="#intro" class="hero__scroll only-desktop" aria-label="Scroll down">
+        <span>Scroll</span>
+        <i></i>
+      </a>
+    </section>
+
+    <!-- ===================== MARQUEE ===================== -->
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee__track">
+        <span>Law Firms</span><b>›</b><span>Real Estate</span><b>›</b><span>Medical &amp; Dental</span><b>›</b><span>Financial Advisors</span><b>›</b><span>Architecture</span><b>›</b><span>Hospitality</span><b>›</b><span>Construction</span><b>›</b><span>Consulting</span><b>›</b><span>Retail</span><b>›</b><span>Restaurants</span><b>›</b>
+        <span>Law Firms</span><b>›</b><span>Real Estate</span><b>›</b><span>Medical &amp; Dental</span><b>›</b><span>Financial Advisors</span><b>›</b><span>Architecture</span><b>›</b><span>Hospitality</span><b>›</b><span>Construction</span><b>›</b><span>Consulting</span><b>›</b><span>Retail</span><b>›</b><span>Restaurants</span><b>›</b>
+      </div>
+    </div>
+
+    <!-- ===================== INTRO / STATEMENT ===================== -->
+    <section class="section section--light" id="intro">
+      <div class="container intro">
+        <p class="eyebrow eyebrow--dark reveal">01 — The Studio</p>
+        <h2 class="statement reveal">
+          <em>Flecha</em> is Spanish for <em>arrow</em>. Every site we build has a single
+          purpose: point the right people toward your business — and give them every
+          reason to stay.
+        </h2>
+        <div class="intro__cols">
+          <p class="reveal">
+            We work with established firms and growing businesses alike. Whether you are
+            a two-person practice or a multi-location company, you receive the same
+            attention to detail, the same strategic thinking, and the same standard of craft.
+          </p>
+          <p class="reveal">
+            No templates passed off as custom. No bloated page builders. Just thoughtful
+            design, clean code, and a website that loads fast, ranks well, and represents
+            your brand with quiet confidence.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== SERVICES ===================== -->
+    <section class="section section--light section--bordered" id="services">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow eyebrow--dark reveal">02 — Services</p>
+          <h2 class="section-title reveal">What we do,<br><em>done properly.</em></h2>
+        </div>
+
+        <ol class="services">
+          <li class="service reveal">
+            <span class="service__num">01</span>
+            <h3 class="service__title">Custom Website Design</h3>
+            <p class="service__desc">Bespoke layouts designed around your brand, audience, and goals — never a recycled theme.</p>
+            <span class="service__arrow">&rarr;</span>
+          </li>
+          <li class="service reveal">
+            <span class="service__num">02</span>
+            <h3 class="service__title">Development &amp; Build</h3>
+            <p class="service__desc">Hand-coded, responsive, accessible sites that load quickly on every device and browser.</p>
+            <span class="service__arrow">&rarr;</span>
+          </li>
+          <li class="service reveal">
+            <span class="service__num">03</span>
+            <h3 class="service__title">Brand &amp; Visual Identity</h3>
+            <p class="service__desc">Logo refinement, typography, and color systems that give your business a cohesive presence.</p>
+            <span class="service__arrow">&rarr;</span>
+          </li>
+          <li class="service reveal">
+            <span class="service__num">04</span>
+            <h3 class="service__title">Search &amp; Performance</h3>
+            <p class="service__desc">Technical SEO, structured content, and speed optimization so clients can actually find you.</p>
+            <span class="service__arrow">&rarr;</span>
+          </li>
+          <li class="service reveal">
+            <span class="service__num">05</span>
+            <h3 class="service__title">E-Commerce</h3>
+            <p class="service__desc">Elegant online storefronts with secure checkout, inventory tools, and seamless payment integration.</p>
+            <span class="service__arrow">&rarr;</span>
+          </li>
+          <li class="service reveal">
+            <span class="service__num">06</span>
+            <h3 class="service__title">Care &amp; Maintenance</h3>
+            <p class="service__desc">Ongoing updates, security monitoring, backups, and content changes — handled for you.</p>
+            <span class="service__arrow">&rarr;</span>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ===================== WORK ===================== -->
+    <section class="section section--dark" id="work">
+      <div class="container">
+        <div class="section-head section-head--split">
+          <div>
+            <p class="eyebrow reveal">03 — Selected Work</p>
+            <h2 class="section-title reveal">Recent <em>projects.</em></h2>
+          </div>
+          <div class="filters reveal" role="tablist" aria-label="Filter projects">
+            <button class="filter is-active" data-filter="all">All</button>
+            <button class="filter" data-filter="professional">Professional</button>
+            <button class="filter" data-filter="commerce">Commerce</button>
+            <button class="filter" data-filter="hospitality">Hospitality</button>
+          </div>
+        </div>
+
+        <!-- Replace the .mock blocks with real screenshots:
+             <img src="your-project.jpg" alt="Project name"> -->
+        <p class="swipe-hint only-mobile" aria-hidden="true">Swipe to browse <span>&rarr;</span></p>
+
+        <!-- Desktop: grid. Mobile: horizontal swipe carousel. -->
+        <div class="work-grid carousel" id="workTrack">
+          <article class="project project--wide reveal" data-category="professional">
+            <div class="project__media">
+              <div class="mock mock--a">
+                <div class="mock__bar"><i></i><i></i><i></i></div>
+                <div class="mock__body">
+                  <div class="mock__hero-text">Counsel<br><em>with clarity.</em></div>
+                  <div class="mock__lines"><span></span><span></span><span></span></div>
+                </div>
+              </div>
+            </div>
+            <div class="project__info">
+              <span class="project__tag">Professional Services</span>
+              <h3>Harlow &amp; Vance — Law Firm</h3>
+              <span class="project__year">Concept · 2026</span>
+            </div>
+          </article>
+
+          <article class="project reveal" data-category="commerce">
+            <div class="project__media">
+              <div class="mock mock--b">
+                <div class="mock__bar"><i></i><i></i><i></i></div>
+                <div class="mock__body mock__body--products">
+                  <span></span><span></span><span></span><span></span>
+                </div>
+              </div>
+            </div>
+            <div class="project__info">
+              <span class="project__tag">E-Commerce</span>
+              <h3>Mesa Goods — Home Store</h3>
+              <span class="project__year">Concept · 2026</span>
+            </div>
+          </article>
+
+          <article class="project reveal" data-category="hospitality">
+            <div class="project__media">
+              <div class="mock mock--c">
+                <div class="mock__bar"><i></i><i></i><i></i></div>
+                <div class="mock__body">
+                  <div class="mock__hero-text mock__hero-text--center">SONORA<br><small>Kitchen &amp; Bar</small></div>
+                </div>
+              </div>
+            </div>
+            <div class="project__info">
+              <span class="project__tag">Hospitality</span>
+              <h3>Sonora — Restaurant</h3>
+              <span class="project__year">Concept · 2026</span>
+            </div>
+          </article>
+
+          <article class="project project--wide reveal" data-category="professional">
+            <div class="project__media">
+              <div class="mock mock--d">
+                <div class="mock__bar"><i></i><i></i><i></i></div>
+                <div class="mock__body mock__body--split">
+                  <div class="mock__hero-text">Wealth,<br><em>considered.</em></div>
+                  <div class="mock__chart"><span></span><span></span><span></span><span></span><span></span></div>
+                </div>
+              </div>
+            </div>
+            <div class="project__info">
+              <span class="project__tag">Financial Services</span>
+              <h3>Ridgeline Capital — Advisory</h3>
+              <span class="project__year">Concept · 2026</span>
+            </div>
+          </article>
+        </div>
+        <div class="carousel-dots only-mobile" data-track="workTrack" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <!-- ===================== STATS ===================== -->
+    <section class="stats section--dark">
+      <div class="container stats__grid">
+        <div class="stat reveal">
+          <span class="stat__num" data-count="100" data-suffix="%">0</span>
+          <span class="stat__label">Custom-built — never templated</span>
+        </div>
+        <div class="stat reveal">
+          <span class="stat__num" data-count="2" data-prefix="&lt;" data-suffix="s">0</span>
+          <span class="stat__label">Target page load time</span>
+        </div>
+        <div class="stat reveal">
+          <span class="stat__num" data-count="90" data-suffix="+">0</span>
+          <span class="stat__label">Lighthouse performance goal</span>
+        </div>
+        <div class="stat reveal">
+          <span class="stat__num" data-count="1">0</span>
+          <span class="stat__label">Dedicated point of contact</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== PROCESS ===================== -->
+    <section class="section section--light" id="process">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow eyebrow--dark reveal">04 — Process</p>
+          <h2 class="section-title reveal">A clear path<br><em>from idea to launch.</em></h2>
+        </div>
+
+        <div class="process">
+          <div class="process__line" aria-hidden="true"><span id="processProgress"></span></div>
+
+          <div class="step reveal">
+            <span class="step__num">I</span>
+            <h3>Discover</h3>
+            <p>We learn your business, your clients, and your competitors. Goals are defined before a single pixel is placed.</p>
+          </div>
+          <div class="step reveal">
+            <span class="step__num">II</span>
+            <h3>Design</h3>
+            <p>Wireframes and high-fidelity designs crafted for your brand, refined together until every detail feels right.</p>
+          </div>
+          <div class="step reveal">
+            <span class="step__num">III</span>
+            <h3>Develop</h3>
+            <p>Your site is hand-built, tested across devices, and optimized for speed, accessibility, and search.</p>
+          </div>
+          <div class="step reveal">
+            <span class="step__num">IV</span>
+            <h3>Launch &amp; Grow</h3>
+            <p>We launch, train your team, and remain available for updates, analytics, and continued improvement.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== ENGAGEMENTS ===================== -->
+    <section class="section section--light section--bordered" id="engagements">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow eyebrow--dark reveal">05 — Engagements</p>
+          <h2 class="section-title reveal">Built for where<br><em>you are — and where you're going.</em></h2>
+        </div>
+
+        <!-- Add your pricing inside .tier__price when ready, e.g. "From $2,500" -->
+        <p class="swipe-hint swipe-hint--dark only-mobile" aria-hidden="true">Swipe to compare <span>&rarr;</span></p>
+
+        <!-- Desktop: three columns. Mobile: swipe carousel, opens on "Signature". -->
+        <div class="tiers carousel" id="tiersTrack">
+          <article class="tier reveal">
+            <p class="tier__name">Essential</p>
+            <p class="tier__price">Inquire</p>
+            <p class="tier__for">For new and small businesses establishing a professional presence.</p>
+            <ul>
+              <li>Up to 5 custom pages</li>
+              <li>Mobile-first responsive design</li>
+              <li>Contact form &amp; map integration</li>
+              <li>Foundational SEO setup</li>
+              <li>30 days post-launch support</li>
+            </ul>
+            <a href="#contact" class="btn btn--outline-dark">Get Started</a>
+          </article>
+
+          <article class="tier tier--featured reveal">
+            <span class="tier__badge">Most Requested</span>
+            <p class="tier__name">Signature</p>
+            <p class="tier__price">Inquire</p>
+            <p class="tier__for">For established firms ready to lead their market online.</p>
+            <ul>
+              <li>Up to 12 custom pages</li>
+              <li>Brand refinement &amp; style guide</li>
+              <li>Copywriting guidance</li>
+              <li>Advanced SEO &amp; analytics</li>
+              <li>Content management training</li>
+              <li>90 days post-launch support</li>
+            </ul>
+            <a href="#contact" class="btn btn--light">Get Started</a>
+          </article>
+
+          <article class="tier reveal">
+            <p class="tier__name">Bespoke</p>
+            <p class="tier__price">Custom</p>
+            <p class="tier__for">For larger organizations with complex needs and integrations.</p>
+            <ul>
+              <li>Unlimited pages &amp; templates</li>
+              <li>E-commerce or booking systems</li>
+              <li>Third-party &amp; CRM integrations</li>
+              <li>Priority timeline</li>
+              <li>Ongoing retainer available</li>
+            </ul>
+            <a href="#contact" class="btn btn--outline-dark">Let's Talk</a>
+          </article>
+        </div>
+        <div class="carousel-dots carousel-dots--dark only-mobile" data-track="tiersTrack" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <!-- ===================== QUOTE / PHILOSOPHY ===================== -->
+    <section class="philosophy section--dark">
+      <div class="container">
+        <svg class="philosophy__mark" viewBox="0 0 300 120" aria-hidden="true"><polyline points="20,10 70,60 20,110" /><polyline points="110,10 160,60 110,110" /><polyline points="200,10 250,60 200,110" /></svg>
+        <blockquote class="philosophy__quote reveal">
+          Good design is not decoration. It is direction —
+          <em>a clear line between your client's question and your answer.</em>
+        </blockquote>
+        <p class="philosophy__cite reveal">— The Flecha Approach</p>
+      </div>
+    </section>
+
+    <!-- ===================== FAQ ===================== -->
+    <section class="section section--light" id="faq">
+      <div class="container faq-layout">
+        <div class="section-head">
+          <p class="eyebrow eyebrow--dark reveal">06 — Questions</p>
+          <h2 class="section-title reveal">Frequently<br><em>asked.</em></h2>
+        </div>
+
+        <div class="faq">
+          <div class="faq__item reveal">
+            <button class="faq__q" aria-expanded="false">How long does a typical project take?<span class="faq__icon"></span></button>
+            <div class="faq__a"><p>Most websites launch within four to eight weeks, depending on scope, content readiness, and feedback rounds. Larger builds are scheduled with clear milestones from day one.</p></div>
+          </div>
+          <div class="faq__item reveal">
+            <button class="faq__q" aria-expanded="false">Do I own my website when it's finished?<span class="faq__icon"></span></button>
+            <div class="faq__a"><p>Yes. Once the project is complete, the design, code, and content belong to you — no lock-in, no hidden licensing.</p></div>
+          </div>
+          <div class="faq__item reveal">
+            <button class="faq__q" aria-expanded="false">Can I update the site myself?<span class="faq__icon"></span></button>
+            <div class="faq__a"><p>Absolutely. We can build on an easy-to-use content management system and walk you through it, or handle updates for you through a care plan.</p></div>
+          </div>
+          <div class="faq__item reveal">
+            <button class="faq__q" aria-expanded="false">Do you redesign existing websites?<span class="faq__icon"></span></button>
+            <div class="faq__a"><p>Often. We audit what's working, preserve your search rankings during migration, and rebuild with a modern, faster foundation.</p></div>
+          </div>
+          <div class="faq__item reveal">
+            <button class="faq__q" aria-expanded="false">What do you need from me to get started?<span class="faq__icon"></span></button>
+            <div class="faq__a"><p>A short consultation is all it takes. We'll discuss your goals, timeline, and budget, then send a clear proposal — no obligation.</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== CONTACT ===================== -->
+    <section class="contact section--dark" id="contact">
+      <div class="container contact__grid">
+        <div class="contact__intro">
+          <p class="eyebrow reveal">07 — Contact</p>
+          <h2 class="contact__title reveal">Let's build<br>something <em>exceptional.</em></h2>
+          <p class="contact__text reveal">Tell us a little about your business and what you have in mind. We respond to every inquiry within one business day.</p>
+
+          <!-- Replace with your real contact details -->
+          <div class="contact__details reveal">
+            <a href="mailto:hello@flechawebdesign.com"><small class="only-mobile">Email</small>hello@flechawebdesign.com</a>
+            <a href="tel:+10000000000"><small class="only-mobile">Call</small>(000) 000-0000</a>
+            <span>Serving clients nationwide</span>
+          </div>
+        </div>
+
+        <!-- To receive submissions, connect this form to a service such as Formspree or Netlify Forms
+             (set the action attribute) — see the note in Business_Portfoliio.js -->
+        <form class="form reveal" id="contactForm" novalidate>
+          <div class="form__row">
+            <div class="field">
+              <input type="text" id="name" name="name" placeholder=" " autocomplete="name" required>
+              <label for="name">Full Name</label>
+            </div>
+            <div class="field">
+              <input type="text" id="company" name="company" placeholder=" " autocomplete="organization">
+              <label for="company">Company</label>
+            </div>
+          </div>
+          <div class="form__row">
+            <div class="field">
+              <input type="email" id="email" name="email" placeholder=" " autocomplete="email" inputmode="email" required>
+              <label for="email">Email Address</label>
+            </div>
+            <div class="field">
+              <select id="budget" name="budget" required>
+                <option value="" selected disabled hidden></option>
+                <option>Essential</option>
+                <option>Signature</option>
+                <option>Bespoke</option>
+                <option>Not sure yet</option>
+              </select>
+              <label for="budget">Engagement</label>
+            </div>
+          </div>
+          <div class="field">
+            <textarea id="message" name="message" rows="4" placeholder=" " required></textarea>
+            <label for="message">Tell us about your project</label>
+          </div>
+          <button type="submit" class="btn btn--light btn--full">Send Inquiry <span class="arrow">&rarr;</span></button>
+          <p class="form__status" id="formStatus" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===================== FOOTER ===================== -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer__top">
+        <a href="#top" class="footer__brand">
+          <img src="flecha-logo-final.png" alt="">
+          <span>FLECHA</span>
+        </a>
+        <nav class="footer__nav" aria-label="Footer">
+          <a href="#services">Services</a>
+          <a href="#work">Work</a>
+          <a href="#process">Process</a>
+          <a href="#engagements">Engagements</a>
+          <a href="#contact">Contact</a>
+        </nav>
+      </div>
+      <div class="footer__bottom">
+        <span>&copy; <span id="year"></span> Flecha Web Design. All rights reserved.</span>
+        <a href="#top" class="footer__top-link">Back to top &uarr;</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="Business_Portfoliio.js"></script>
+</body>
+</html>
