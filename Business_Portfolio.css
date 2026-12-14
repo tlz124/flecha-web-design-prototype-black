@@ -272,14 +272,56 @@ em { font-style: italic; }
 .stat__num { font-family: var(--serif); line-height: 1; }
 .stat__label { font-size: 0.72rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--grey-500); }
 
-/* ---------- Process (shared look) ---------- */
+/* ---------- Process (shared look + scroll-reveal behavior) ----------
+   The section pins (position: sticky) while the visitor scrolls through
+   the four steps. Business_Portfoliio.js adds .is-shown / .is-current /
+   .is-past to each step and draws the illustration.                    */
+.process-section { position: relative; }
+.process-scroll { position: relative; }
+.process-sticky { position: sticky; top: 0; overflow: hidden; display: flex; }
+.process-frame { display: flex; flex-direction: column; }
+
+/* Step illustration — sits directly under its step's text */
+.step__art { margin: 0; aspect-ratio: 1 / 1; }
+.step__art svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.step__art text { font-family: var(--sans); font-size: 7.5px; letter-spacing: 0.12em; fill: var(--grey-500); }
+.step__art .cap { font-family: var(--serif); font-style: italic; font-size: 12px; letter-spacing: 0.02em; }
+
 .process { position: relative; }
-.process__line { position: absolute; background: var(--grey-100); }
-.process__line span { display: block; background: var(--ink); }
+.process__rail { position: relative; height: 11px; }
+.process__line { position: absolute; left: 0; right: 0; top: 5px; height: 1px; background: var(--grey-100); }
+.process__line span { display: block; height: 100%; width: 0; background: var(--ink); }
+.process__marks i {
+  display: block; width: 11px; height: 11px;
+  background: var(--paper); border: 1px solid var(--ink);
+  transform: rotate(45deg) scale(0.85);
+  transition: background 0.4s var(--ease), transform 0.4s var(--ease);
+}
+.process__marks i.is-reached { background: var(--ink); transform: rotate(45deg) scale(1); }
+.process__counter {
+  font-size: 0.7rem; letter-spacing: 0.22em; color: var(--grey-500);
+  font-variant-numeric: tabular-nums;
+}
+.process__counter span { color: var(--ink); }
+
 .step { position: relative; }
 .step__num { display: block; font-family: var(--serif); font-style: italic; color: var(--grey-500); }
 .step h3 { font-family: var(--serif); font-weight: 500; line-height: 1.1; }
 .step p { color: var(--grey-700); font-weight: 300; font-size: 0.95rem; }
+
+/* Hidden-until-reached states (only once the script is running) */
+.process-js .step > * {
+  opacity: 0; transform: translateY(18px);
+  transition: opacity 0.7s var(--ease), transform 0.7s var(--ease);
+}
+.process-js .step.is-shown > * { opacity: 1; transform: none; }
+.process-js .step.is-shown > :nth-child(2) { transition-delay: 0.06s; }
+.process-js .step.is-shown > :nth-child(3) { transition-delay: 0.12s; }
+
+/* Static fallback: reduced motion — no pinning, everything visible */
+.process-section.is-static .process-scroll { height: auto !important; }
+.process-section.is-static .process-sticky { position: static; height: auto !important; }
+.process-section.is-static .step > * { opacity: 1 !important; transform: none !important; }
 
 /* ---------- Engagements (shared look) ---------- */
 .tier { position: relative; display: flex; flex-direction: column; background: var(--paper); }
@@ -554,17 +596,39 @@ em { font-style: italic; }
   .stat + .stat { padding-left: 1.5rem; border-left: 1px solid rgba(255,255,255,0.12); }
   .stat__num { font-size: clamp(3rem, 6vw, 5rem); }
 
-  /* ---------- Process (horizontal timeline) ---------- */
-  .process { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2.5rem; padding-top: 3.5rem; }
-  .process__line { top: 0; left: 0; right: 0; height: 1px; }
-  .process__line span { height: 100%; width: 0; transition: width 0.15s linear; }
-  .step::before {
-    content: ""; position: absolute; top: calc(-3.5rem - 5px); left: 0;
-    width: 11px; height: 11px; background: var(--paper); border: 1px solid var(--ink);
-    transform: rotate(45deg);
+  /* ---------- Process (pinned, horizontal timeline) ----------
+     Scroll distance per step: change --process-step to make each
+     step take more or less scrolling.                              */
+  .process-section { --process-step: 85vh; --process-gap: 2.5rem; }
+  .process-scroll { height: calc(100vh + var(--process-step) * 4); }
+  .process-sticky {
+    height: 100vh;
+    align-items: center;
+    padding: 5.5rem 0 2.5rem;
   }
+  .process-top { margin-bottom: clamp(2.5rem, 6vh, 4.5rem); }
+  .process-top .section-head { margin-bottom: 0; }
+  .step__art { width: min(100%, 30vh); margin: 1.25rem 0 0 -0.6rem; }
+
+  .process__marks { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--process-gap); }
+  .process__counter { position: absolute; right: 0; top: -2.1rem; }
+  .process__steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--process-gap); padding-top: 3rem; }
   .step__num { font-size: 1.4rem; margin-bottom: 1rem; }
   .step h3 { font-size: 2rem; margin-bottom: 1rem; }
+
+  /* Earlier steps stay on screen, softened */
+  .process-js .step.is-past > * { opacity: 0.38; }
+
+  /* Shorter laptop screens: tighten so the whole frame fits */
+  @media (max-height: 780px) {
+    .process-sticky { padding: 4.5rem 0 1.5rem; }
+    .process-top .section-title { font-size: clamp(2.2rem, 7.5vh, 4rem); }
+    .process-top { margin-bottom: 2rem; }
+    .step__art { width: min(100%, 26vh); margin-top: 0.75rem; }
+    .process__steps { padding-top: 2rem; }
+    .step__num { font-size: 1.2rem; margin-bottom: 0.5rem; }
+    .step h3 { font-size: 1.7rem; margin-bottom: 0.6rem; }
+  }
 
   /* ---------- Engagements ---------- */
   .tiers { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--ink); }
@@ -617,10 +681,9 @@ em { font-style: italic; }
     .service { grid-template-columns: 3.5rem 1fr 3rem; }
     .service__desc { grid-column: 2 / 3; grid-row: 2; }
     .service__arrow { grid-row: 1 / 3; grid-column: 3; }
-    .process { grid-template-columns: repeat(2, 1fr); row-gap: 4rem; }
-    .process__line { display: none; }
-    .step::before { display: none; }
-    .step { border-top: 1px solid var(--ink); padding-top: 2rem; }
+    .process-section { --process-gap: 1.5rem; }
+    .step h3 { font-size: 1.6rem; }
+    .step p { font-size: 0.88rem; }
   }
 }
 
@@ -844,17 +907,36 @@ em { font-style: italic; }
   .stat__num { font-size: clamp(2.6rem, 12vw, 3.6rem); }
   .stat__label { font-size: 0.64rem; line-height: 1.5; }
 
-  /* ---------- Process (vertical timeline) ---------- */
-  .process { display: flex; flex-direction: column; gap: 2.5rem; padding-left: 2.25rem; }
-  .process__line { top: 6px; bottom: 6px; left: 5px; width: 1px; }
-  .process__line span { width: 100%; height: 0; transition: height 0.15s linear; }
-  .step::before {
-    content: ""; position: absolute; left: calc(-2.25rem); top: 0.35rem;
-    width: 11px; height: 11px; background: var(--paper); border: 1px solid var(--ink);
-    transform: rotate(45deg);
+  /* ---------- Process (pinned, one step at a time) ----------
+     Scroll distance per step: change --process-step.           */
+  .process-section { --process-step: 65svh; }
+  .process-scroll { height: calc(100vh + var(--process-step) * 4); height: calc(100svh + var(--process-step) * 4); }
+  .process-sticky {
+    height: 100vh; height: 100svh;
+    padding: calc(var(--nav-h) + 1.25rem) 0 calc(1.5rem + env(safe-area-inset-bottom));
   }
-  .step__num { font-size: 1.15rem; margin-bottom: 0.25rem; }
-  .step h3 { font-size: 1.75rem; margin-bottom: 0.6rem; }
+  .process-frame { flex: 1; min-height: 0; justify-content: center; }
+  .process-top .section-head { margin-bottom: 1.5rem; }
+  .process-top .eyebrow { margin-bottom: 0.75rem; }
+  .process-top .section-title { font-size: clamp(2rem, 8.5vw, 3rem); }
+  /* Illustration under step I's text, sized to whatever height the phone has left */
+  .step__art { height: clamp(120px, calc(100svh - 500px), 320px); width: auto; margin: 0.75rem 0 0 -0.5rem; }
+
+  .process__marks { position: absolute; inset: 0; display: flex; justify-content: space-between; }
+  .process__counter { text-align: right; margin: 0.6rem 0 0.9rem; }
+  /* Steps share one spot; only the current one shows */
+  .process__steps { display: grid; }
+  .process__steps .step { grid-area: 1 / 1; }
+  .step__num { font-size: 1.15rem; margin-bottom: 0.15rem; }
+  .step h3 { font-size: 1.75rem; margin-bottom: 0.5rem; }
+  .process-js .step.is-past > * { opacity: 0; transform: translateY(-14px); }
+
+  /* Reduced-motion fallback: list all steps */
+  .process-section.is-static .process-sticky { padding: 4.5rem 0; }
+  .process-section.is-static .step__art { height: 240px; }
+  .process-section.is-static .process__steps { gap: 2rem; }
+  .process-section.is-static .process__steps .step { grid-area: auto; }
+  .process-section.is-static .process__rail, .process-section.is-static .process__counter { display: none; }
 
   /* ---------- Engagements (swipe carousel) ---------- */
   .tiers.carousel { padding-top: 1.25rem; gap: 0.85rem; }

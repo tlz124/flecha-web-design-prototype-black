@@ -71,22 +71,161 @@ document.addEventListener("DOMContentLoaded", () => {
     counters.forEach(animateCount);
   }
 
-  /* ---------- Process timeline progress ----------
-     Desktop: the line fills left → right.
-     Mobile:  the line fills top → bottom.          */
-  const processEl = document.querySelector(".process");
+  /* ---------- Process: pinned, step-by-step scroll reveal ----------
+     The section stays on screen while the visitor scrolls.
+     Each step: it appears → holds while they read → the line travels
+     to the next diamond → the next step appears.
+     Step I's compass illustration draws itself with the scroll.      */
+  const processSection = document.getElementById("process");
+  const processScroll = document.getElementById("processScroll");
   const progressBar = document.getElementById("processProgress");
-  const updateProcessLine = () => {
-    if (!processEl || !progressBar) return;
-    const rect = processEl.getBoundingClientRect();
-    const vh = window.innerHeight;
-    const progress = isMobile()
-      ? (vh * 0.7 - rect.top) / rect.height
-      : (vh * 0.85 - rect.top) / (rect.height + vh * 0.3);
-    const pct = `${Math.max(0, Math.min(1, progress)) * 100}%`;
-    progressBar.style.width = isMobile() ? "" : pct;
-    progressBar.style.height = isMobile() ? pct : "";
+  const processCount = document.getElementById("processCount");
+  const steps = [...document.querySelectorAll(".process__steps .step")];
+  const marks = [...document.querySelectorAll(".process__marks i")];
+  const rail = document.querySelector(".process__rail");
+  const artDiscover = document.getElementById("artDiscover");
+  const REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const HOLD = 0.5;   // share of each step's scroll spent holding still before the line moves on
+
+  document.documentElement.classList.add("process-js");
+  if (REDUCED) processSection.classList.add("is-static");
+
+  const clamp01 = (v) => Math.max(0, Math.min(1, v));
+  const easeOut = (t) => 1 - Math.pow(1 - t, 3);
+
+  /* Compass drawing (Option A) — built once, then "scrubbed" by progress 0→1 */
+  const compass = (() => {
+    const svg = artDiscover;
+    if (!svg) return { render() {} };
+    const NS = "http://www.w3.org/2000/svg";
+    const INK = "#141414", G5 = "#7a7a7a", G3 = "#b5b5b5", PAPER = "#f5f4f0";
+    const rad = (d) => (d * Math.PI) / 180;
+    const parts = [];
+    const el = (tag, attrs) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); svg.appendChild(e); return e; };
+    const draw = (e, s, en) => { e.setAttribute("pathLength", 1); e.style.strokeDasharray = "1 1"; e.style.strokeDashoffset = 1; parts.push({ e, s, en, k: "draw" }); return e; };
+    const fade = (e, s, en) => { e.style.opacity = 0; parts.push({ e, s, en, k: "fade" }); return e; };
+    const line = (x1, y1, x2, y2, stroke, w = 1) => el("line", { x1, y1, x2, y2, stroke, "stroke-width": w, "stroke-linecap": "round", fill: "none" });
+    const circle = (cx, cy, r, stroke, w = 1, fill = "none") => el("circle", { cx, cy, r, stroke, "stroke-width": w, fill, transform: `rotate(-90 ${cx} ${cy})` });
+    const path = (d, stroke, w = 1, fill = "none") => el("path", { d, stroke, "stroke-width": w, fill, "stroke-linecap": "round", "stroke-linejoin": "round" });
+    const text = (x, y, str, cls = "", anchor = "start") => { const t = el("text", { x, y, "text-anchor": anchor, class: cls }); t.textContent = str; return t; };
+
+    const cx = 200, cy = 214, R = 108, a0 = -38;
+    const P = [cx + R * Math.cos(rad(a0)), cy + R * Math.sin(rad(a0))];
+    const M = [(cx + P[0]) / 2, (cy + P[1]) / 2];
+    let v = [P[0] - cx, P[1] - cy]; const L = Math.hypot(v[0], v[1]); v = [v[0] / L, v[1] / L];
+    let n = [v[1], -v[0]]; if (n[1] > 0) n = [-n[0], -n[1]];
+    const H = [M[0] + n[0] * 150, M[1] + n[1] * 150];
+
+    // degree scale
+    for (let i = 0; i < 120; i++) {
+      const a = rad(i * 3 - 90), long = i % 10 === 0, mid = i % 5 === 0;
+      const r1 = 132, r2 = long ? 144 : mid ? 140 : 137;
+      const st = 0.52 + (i / 120) * 0.3;
+      fade(line(cx + r1 * Math.cos(a), cy + r1 * Math.sin(a), cx + r2 * Math.cos(a), cy + r2 * Math.sin(a), long ? G5 : G3, long ? 1 : 0.8), st, st + 0.04);
+    }
+    draw(circle(cx, cy, 132, G3, 0.8), 0.48, 0.62);
+    [["0°", 0], ["90°", 90], ["180°", 180], ["270°", 270]].forEach(([lab, d]) => {
+      const a = rad(d - 90); fade(text(cx + 156 * Math.cos(a), cy + 156 * Math.sin(a) + 3, lab, "", "middle"), 0.82, 0.9);
+    });
+    // construction rings + crosshair
+    draw(circle(cx, cy, 38, G3, 0.9), 0.28, 0.42);
+    draw(circle(cx, cy, 76, G3, 0.9), 0.34, 0.5);
+    draw(line(cx - 22, cy, cx + 22, cy, INK, 0.9), 0.22, 0.3);
+    draw(line(cx, cy - 22, cx, cy + 22, INK, 0.9), 0.24, 0.32);
+    // the swept arc
+    const a1 = a0 + 300, E = [cx + R * Math.cos(rad(a1)), cy + R * Math.sin(rad(a1))];
+    draw(path(`M${P[0]} ${P[1]} A ${R} ${R} 0 1 1 ${E[0]} ${E[1]}`, INK, 1.3), 0.5, 0.82);
+    // compass body
+    const leg = (tip, off) => {
+      const d = [tip[0] - H[0], tip[1] - H[1]], l = Math.hypot(d[0], d[1]), u = [d[0] / l, d[1] / l], q = [-u[1], u[0]];
+      return `M${H[0] + q[0] * off} ${H[1] + q[1] * off} L${tip[0] - u[0] * 18 + q[0] * 2} ${tip[1] - u[1] * 18 + q[1] * 2} L${tip[0]} ${tip[1]} L${tip[0] - u[0] * 18 - q[0] * 2} ${tip[1] - u[1] * 18 - q[1] * 2} L${H[0] - q[0] * off} ${H[1] - q[1] * off}`;
+    };
+    draw(path(leg([cx, cy], 5), INK), 0.02, 0.2);
+    draw(path(leg(P, 5), INK), 0.1, 0.28);
+    draw(circle(H[0], H[1], 9, INK, 1, PAPER), 0, 0.1);
+    draw(circle(H[0], H[1], 2.5, INK), 0.06, 0.12);
+    draw(line(H[0], H[1] - 9, H[0], H[1] - 34, INK), 0.1, 0.18);
+    draw(path(`M${H[0] - 4} ${H[1] - 34} h8 v-14 h-8 z`, INK), 0.14, 0.22);
+    fade(circle(P[0], P[1], 2.2, INK, 1, INK), 0.48, 0.52);
+    fade(circle(cx, cy, 2.2, INK, 1, INK), 0.2, 0.24);
+    fade(text(24, 386, "Fig. 01 — Survey", "cap"), 0.9, 1);
+    fade(text(376, 386, "R = 108", "", "end"), 0.9, 1);
+
+    let last = -1;
+    return {
+      render(p) {
+        if (Math.abs(p - last) < 0.002) return;
+        last = p;
+        parts.forEach(({ e, s, en, k }) => {
+          const t = easeOut(clamp01((p - s) / (en - s)));
+          if (k === "draw") e.style.strokeDashoffset = 1 - t;
+          else e.style.opacity = t;
+        });
+      },
+    };
+  })();
+
+  // centre of each diamond along the rail, in px (recomputed on resize)
+  let markCenters = [];
+  const measureMarks = () => {
+    if (!rail) return;
+    const r0 = rail.getBoundingClientRect().left;
+    markCenters = marks.map((m) => { const r = m.getBoundingClientRect(); return r.left - r0 + r.width / 2; });
   };
+
+  let processPinned = false;
+  const updateProcess = () => {
+    if (!processScroll || !steps.length) return;
+
+    if (REDUCED) {                                  // static fallback
+      steps.forEach((s) => s.classList.add("is-shown"));
+      marks.forEach((m) => m.classList.add("is-reached"));
+      progressBar.style.width = "100%";
+      compass.render(1);
+      return;
+    }
+
+    const vh = window.innerHeight;
+    const rect = processScroll.getBoundingClientRect();
+    const travel = Math.max(1, processScroll.offsetHeight - vh);
+    const p = -rect.top / travel;                   // 0 when pinned, 1 when released
+    processPinned = rect.top <= 0 && rect.bottom >= vh;
+
+    // which step, and how far the line has moved toward the next one
+    const n = steps.length;
+    let pos;                                         // 0 … n-1 (fractional while travelling)
+    if (p < 0) {
+      pos = rect.top < vh * 0.35 ? 0 : -1;           // step I appears just before pinning
+    } else {
+      const seg = Math.min(p * n, n - 0.0001);
+      const k = Math.floor(seg);
+      const moving = k < n - 1 ? clamp01(((seg - k) - HOLD) / (1 - HOLD)) : 0;
+      pos = k + moving;
+    }
+    const current = pos < 0 ? -1 : Math.floor(pos + 0.0001);
+
+    steps.forEach((s, i) => {
+      s.classList.toggle("is-shown", i <= current);
+      s.classList.toggle("is-current", i === current);
+      s.classList.toggle("is-past", i < current);
+    });
+    marks.forEach((m, i) => m.classList.toggle("is-reached", i <= current));
+    processCount.textContent = String(Math.max(1, current + 1)).padStart(2, "0");
+
+    // line fill: from diamond to diamond
+    if (!markCenters.length || !markCenters[0]) measureMarks();
+    let fill = 0;
+    if (pos >= 0 && markCenters.length) {
+      const a = Math.floor(pos), b = Math.min(a + 1, n - 1);
+      fill = markCenters[a] + (markCenters[b] - markCenters[a]) * (pos - a);
+    }
+    progressBar.style.width = `${fill}px`;
+
+    // compass: starts as the section arrives, finished before step II
+    const drawP = clamp01((vh * 0.6 - rect.top) / (vh * 0.6 + travel * (HOLD / n) * 0.85));
+    compass.render(drawP);
+  };
+  const updateProcessLine = updateProcess;   // used by the shared scroll loop
 
   /* ---------- FAQ accordion ---------- */
   document.querySelectorAll(".faq__item").forEach((item) => {
@@ -295,7 +434,8 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!mobileCta) return;
     const pastHero = window.scrollY > hero.offsetHeight * 0.75;
     const menuOpen = mobileMenu.classList.contains("is-open");
-    mobileCta.classList.toggle("is-visible", isMobile() && pastHero && !contactOnScreen && !menuOpen);
+    // also hidden while the Process section is pinned, so it never covers the step text
+    mobileCta.classList.toggle("is-visible", isMobile() && pastHero && !contactOnScreen && !menuOpen && !processPinned);
   }
 
   /* ---------- Engagements: open on the featured "Signature" card ---------- */
@@ -325,6 +465,7 @@ document.addEventListener("DOMContentLoaded", () => {
       setMenu(false);
       mobileCta.classList.remove("is-visible");
     }
+    measureMarks();
     updateProcessLine();
     refreshOpenFaqs();
   };
@@ -340,7 +481,8 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   };
   window.addEventListener("scroll", onScroll, { passive: true });
-  window.addEventListener("resize", refreshOpenFaqs);
+  window.addEventListener("resize", () => { refreshOpenFaqs(); measureMarks(); updateProcess(); });
+  window.addEventListener("load", () => { measureMarks(); updateProcess(); });   // after fonts settle
 
   enterMode();
   onScroll();

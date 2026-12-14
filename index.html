@@ -303,35 +303,57 @@
     </section>
 
     <!-- ===================== PROCESS ===================== -->
-    <section class="section section--light" id="process">
-      <div class="container">
-        <div class="section-head">
-          <p class="eyebrow eyebrow--dark reveal">04 — Process</p>
-          <h2 class="section-title reveal">A clear path<br><em>from idea to launch.</em></h2>
-        </div>
+    <!-- Scroll-driven: the section pins in place while the visitor scrolls
+         through the four steps one at a time (both layouts).
+         The tall .process-scroll wrapper provides the scroll distance;
+         .process-sticky is what stays on screen. -->
+    <section class="section--light process-section" id="process">
+      <div class="process-scroll" id="processScroll">
+        <div class="process-sticky">
+          <div class="container process-frame">
 
-        <div class="process">
-          <div class="process__line" aria-hidden="true"><span id="processProgress"></span></div>
+            <div class="process-top">
+              <div class="section-head">
+                <p class="eyebrow eyebrow--dark reveal">04 — Process</p>
+                <h2 class="section-title reveal">A clear path<br><em>from idea to launch.</em></h2>
+              </div>
+            </div>
 
-          <div class="step reveal">
-            <span class="step__num">I</span>
-            <h3>Discover</h3>
-            <p>We learn your business, your clients, and your competitors. Goals are defined before a single pixel is placed.</p>
-          </div>
-          <div class="step reveal">
-            <span class="step__num">II</span>
-            <h3>Design</h3>
-            <p>Wireframes and high-fidelity designs crafted for your brand, refined together until every detail feels right.</p>
-          </div>
-          <div class="step reveal">
-            <span class="step__num">III</span>
-            <h3>Develop</h3>
-            <p>Your site is hand-built, tested across devices, and optimized for speed, accessibility, and search.</p>
-          </div>
-          <div class="step reveal">
-            <span class="step__num">IV</span>
-            <h3>Launch &amp; Grow</h3>
-            <p>We launch, train your team, and remain available for updates, analytics, and continued improvement.</p>
+            <div class="process" id="processTrack">
+              <div class="process__rail" aria-hidden="true">
+                <div class="process__line"><span id="processProgress"></span></div>
+                <div class="process__marks"><i></i><i></i><i></i><i></i></div>
+              </div>
+              <p class="process__counter" aria-hidden="true"><span id="processCount">01</span> / 04</p>
+
+              <div class="process__steps">
+                <div class="step">
+                  <span class="step__num">I</span>
+                  <h3>Discover</h3>
+                  <p>We learn your business, your clients, and your competitors. Goals are defined before a single pixel is placed.</p>
+                  <!-- Step I illustration (compass), drawn by Business_Portfoliio.js -->
+                  <figure class="step__art">
+                    <svg id="artDiscover" viewBox="0 0 400 400" role="img" aria-label="Line drawing of a drafting compass sweeping an arc"></svg>
+                  </figure>
+                </div>
+                <div class="step">
+                  <span class="step__num">II</span>
+                  <h3>Design</h3>
+                  <p>Wireframes and high-fidelity designs crafted for your brand, refined together until every detail feels right.</p>
+                </div>
+                <div class="step">
+                  <span class="step__num">III</span>
+                  <h3>Develop</h3>
+                  <p>Your site is hand-built, tested across devices, and optimized for speed, accessibility, and search.</p>
+                </div>
+                <div class="step">
+                  <span class="step__num">IV</span>
+                  <h3>Launch &amp; Grow</h3>
+                  <p>We launch, train your team, and remain available for updates, analytics, and continued improvement.</p>
+                </div>
+              </div>
+            </div>
+
           </div>
         </div>
       </div>
