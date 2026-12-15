@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0a0a0a">
+
+  <!-- CASE STUDY PAGE
+       Uses the site-wide files one folder up (../Business_Portfolio.css, ../Business_Portfoliio.js)
+       plus Case_Study.css and Case_Study.js in this folder.
+       To make another case study: copy this file, rename it, and replace the text and images.
+       Images live in ../images/case-studies/flecha-studio/ — see the note file in that folder. -->
+
+  <title>Case Study: Flecha Web Design — Designing Our Own Front Door</title>
+  <meta name="description" content="Behind the scenes of the Flecha Web Design studio site: objectives, research, design decisions, development, hurdles, and what we learned.">
+  <link rel="icon" type="image/png" href="../flecha-logo-final.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Manrope:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="../Business_Portfolio.css">
+  <link rel="stylesheet" href="Case_Study.css">
+</head>
+<body class="cs-page">
+
+  <!-- ===================== NAVIGATION (links point back to the homepage) ===================== -->
+  <header class="nav" id="nav">
+    <div class="nav__inner container">
+      <a href="../index.html" class="nav__brand" aria-label="Flecha Web Design home">
+        <img src="../flecha-logo-final.png" alt="" class="nav__logo">
+        <span class="nav__wordmark">FLECHA<span class="nav__wordmark-sub">Web Design</span></span>
+      </a>
+
+      <nav class="nav__links" aria-label="Primary">
+        <a href="../index.html#services">Services</a>
+        <a href="../index.html#work" class="is-active">Work</a>
+        <a href="../index.html#process">Process</a>
+        <a href="../index.html#engagements">Engagements</a>
+        <a href="../index.html#faq">FAQ</a>
+      </nav>
+
+      <a href="../index.html#contact" class="btn btn--outline-light nav__cta">Start a Project</a>
+
+      <button class="nav__toggle" id="navToggle" aria-label="Open menu" aria-expanded="false">
+        <span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ===== MOBILE ONLY: full-screen menu ===== -->
+  <div class="mobile-menu only-mobile" id="mobileMenu" aria-hidden="true">
+    <nav class="mobile-menu__links" aria-label="Mobile">
+      <a href="../index.html#services"><span>01</span>Services</a>
+      <a href="../index.html#work"><span>02</span>Work</a>
+      <a href="../index.html#process"><span>03</span>Process</a>
+      <a href="../index.html#engagements"><span>04</span>Engagements</a>
+      <a href="../index.html#faq"><span>05</span>FAQ</a>
+      <a href="../index.html#contact"><span>06</span>Contact</a>
+    </nav>
+    <div class="mobile-menu__footer">
+      <a href="mailto:hello@flechawebdesign.com">hello@flechawebdesign.com</a>
+      <a href="../index.html#contact" class="btn btn--light btn--full">Start a Project <span class="arrow">&rarr;</span></a>
+    </div>
+  </div>
+
+  <!-- ===== MOBILE ONLY: sticky bottom call-to-action ===== -->
+  <a href="../index.html#contact" class="mobile-cta only-mobile" id="mobileCta" aria-label="Start a project">
+    <span>Start a Project</span>
+    <span class="arrow">&rarr;</span>
+  </a>
+
+  <!-- ===== Reading progress (thin line under the nav) ===== -->
+  <div class="cs-progress" aria-hidden="true"><span id="csProgress"></span></div>
+
+  <main id="top">
+
+    <!-- ===================== HERO ===================== -->
+    <section class="cs-hero section--dark">
+      <div class="container">
+        <a href="../index.html#work" class="cs-back reveal"><span class="arrow">&larr;</span> All work</a>
+        <p class="eyebrow reveal">Case Study 01 &nbsp;/&nbsp; Studio · Self-initiated</p>
+        <h1 class="cs-hero__title reveal">Flecha Web Design<br><em>designing our own front door.</em></h1>
+        <p class="cs-hero__lede reveal">A studio site is its own proof of work. Ours started out looking cartoony. This is how it became a refined, black-and-white site that speaks to every kind of client and holds up on any screen.</p>
+
+        <dl class="cs-facts reveal">
+          <div><dt>Client</dt><dd>Flecha Web Design</dd></div>
+          <div><dt>Role</dt><dd>Strategy, design, development</dd></div>
+          <div><dt>Timeline</dt><dd>December 2026</dd></div>
+          <div><dt>Built for</dt><dd>Desktop &amp; mobile</dd></div>
+          <div><dt>Stack</dt><dd>Hand-coded HTML, CSS, JavaScript</dd></div>
+        </dl>
+      </div>
+
+      <!-- Cover: drawn preview of the finished site.
+           A real screenshot saved as ../images/case-studies/flecha-studio/cover.jpg appears on top automatically. -->
+      <div class="container">
+        <figure class="cs-cover reveal">
+          <div class="device-pair" aria-hidden="true">
+            <div class="device device--desktop">
+              <div class="device__bar"><i></i><i></i><i></i></div>
+              <div class="device__screen site-mini">
+                <div class="site-mini__nav"><b>&rsaquo;&rsaquo;&rsaquo;</b><span>FLECHA</span><i></i><i></i><i></i></div>
+                <p class="site-mini__eyebrow">Independent Web Design Studio</p>
+                <p class="site-mini__title">Websites built<br><em>to move</em> business<br>forward.</p>
+                <span class="site-mini__btn">Book a Consultation</span>
+              </div>
+            </div>
+            <div class="device device--phone">
+              <div class="device__screen site-mini site-mini--phone">
+                <div class="site-mini__nav"><b>&rsaquo;&rsaquo;&rsaquo;</b><span>FLECHA</span></div>
+                <p class="site-mini__title">Websites built <em>to move</em> business forward.</p>
+                <span class="site-mini__btn">Book a Consultation</span>
+              </div>
+            </div>
+          </div>
+          <img class="cs-cover__photo" src="../images/case-studies/flecha-studio/cover.jpg" alt="The finished Flecha Web Design homepage on desktop and phone" onerror="this.remove()">
+        </figure>
+      </div>
+    </section>
+
+    <!-- ===================== STORY ===================== -->
+    <div class="cs-body section--light">
+
+      <!-- MOBILE ONLY: sticky chapter bar -->
+      <div class="cs-chapterbar only-mobile" aria-hidden="true">
+        <span id="csChapterNum">01</span>
+        <span id="csChapterName">Overview</span>
+        <span class="cs-chapterbar__total">/ 08</span>
+      </div>
+
+      <div class="container cs-layout">
+
+        <!-- DESKTOP ONLY: chapter index that follows you down the page -->
+        <nav class="cs-index only-desktop" aria-label="Case study chapters">
+          <p class="cs-index__label">Chapters</p>
+          <ol>
+            <li><a href="#overview"><span>01</span>Overview</a></li>
+            <li><a href="#objectives"><span>02</span>Objectives</a></li>
+            <li><a href="#discover"><span>03</span>Discover</a></li>
+            <li><a href="#design"><span>04</span>Design</a></li>
+            <li><a href="#develop"><span>05</span>Develop</a></li>
+            <li><a href="#hurdles"><span>06</span>Hurdles</a></li>
+            <li><a href="#launch"><span>07</span>Launch</a></li>
+            <li><a href="#reflection"><span>08</span>Reflection</a></li>
+          </ol>
+        </nav>
+
+        <article class="cs-content">
+
+          <!-- 01 OVERVIEW -->
+          <section class="cs-chapter" id="overview" data-chapter="Overview">
+            <p class="cs-chapter__num">01 — Overview</p>
+            <h2 class="cs-chapter__title">A first version that <em>didn't match the work.</em></h2>
+            <p class="cs-lead">The first Flecha site did its job: it listed services and gave people a way to get in touch. But it looked cartoony. For a studio that asks businesses to trust it with their own first impression, that was the wrong first impression.</p>
+            <p>The brief we set ourselves was simple to say and harder to do: make the studio feel classy and established, appeal to a very broad range of clients, and be credible to higher-earning businesses, without losing the warmth of a small, independent studio.</p>
+          </section>
+
+          <!-- 02 OBJECTIVES -->
+          <section class="cs-chapter" id="objectives" data-chapter="Objectives">
+            <p class="cs-chapter__num">02 — Objectives</p>
+            <h2 class="cs-chapter__title">Four things the <em>site had to do.</em></h2>
+            <ol class="cs-objectives">
+              <li><span>i</span><div><h3>Read as premium at a glance</h3><p>Within the first screen, a visitor should sense care, restraint, and craft.</p></div></li>
+              <li><span>ii</span><div><h3>Welcome every kind of business</h3><p>From a two-person practice to a multi-location company, nobody should feel the site wasn't meant for them.</p></div></li>
+              <li><span>iii</span><div><h3>Be designed twice: desktop and mobile</h3><p>Not one layout squeezed onto a phone, but two layouts, each built for how that screen is actually used.</p></div></li>
+              <li><span>iv</span><div><h3>Let the process speak</h3><p>Show how we work, not just what we've made, so clients know what to expect before the first call.</p></div></li>
+            </ol>
+          </section>
+
+          <!-- 03 DISCOVER -->
+          <section class="cs-chapter" id="discover" data-chapter="Discover">
+            <p class="cs-chapter__num">03 — Discover</p>
+            <div class="cs-split">
+              <div>
+                <h2 class="cs-chapter__title">Starting from <em>the mark.</em></h2>
+                <p>Discovery began with what already existed: the Flecha logo, three chevrons stepping from grey to white. <em>Flecha</em> is Spanish for <em>arrow</em>, and the mark already said "forward." That gave us two anchors for everything that followed: a strict black-and-white palette, and the chevron as a recurring motif.</p>
+                <p>From there we looked at what makes premium sites feel premium. The answer was rarely decoration. It was restraint: generous space, confident type, few colors, and nothing on the page that doesn't earn its place.</p>
+              </div>
+              <figure class="cs-art">
+                <svg id="csCompass" viewBox="0 0 400 400" role="img" aria-label="Line drawing of a drafting compass sweeping an arc"></svg>
+                <figcaption>The step I illustration from the homepage, chosen from four sketched options.</figcaption>
+              </figure>
+            </div>
+          </section>
+
+          <!-- 04 DESIGN -->
+          <section class="cs-chapter" id="design" data-chapter="Design">
+            <p class="cs-chapter__num">04 — Design</p>
+            <h2 class="cs-chapter__title">An editorial system <em>in black and white.</em></h2>
+            <p>We designed the site like a printed publication: a classic serif for headlines and a clean sans-serif for everything you read and tap.</p>
+
+            <div class="cs-type">
+              <div class="cs-type__card">
+                <p class="cs-type__sample cs-type__sample--serif">Aa</p>
+                <p class="cs-type__name">Cormorant Garamond</p>
+                <p class="cs-type__use">Headlines &amp; quotes: elegant, with a long history in fine printing.</p>
+              </div>
+              <div class="cs-type__card">
+                <p class="cs-type__sample cs-type__sample--sans">Aa</p>
+                <p class="cs-type__name">Manrope</p>
+                <p class="cs-type__use">Body text, labels &amp; buttons: modern, open, easy to read small.</p>
+              </div>
+            </div>
+
+            <ul class="cs-swatches" aria-label="Color palette">
+              <li style="--c:#0a0a0a"><span></span><b>Black</b><code>#0A0A0A</code></li>
+              <li style="--c:#141414"><span></span><b>Ink</b><code>#141414</code></li>
+              <li style="--c:#7a7a7a"><span></span><b>Grey</b><code>#7A7A7A</code></li>
+              <li style="--c:#e8e6e1"><span></span><b>Stone</b><code>#E8E6E1</code></li>
+              <li style="--c:#f5f4f0"><span></span><b>Paper</b><code>#F5F4F0</code></li>
+            </ul>
+
+            <h3 class="cs-subhead">Before &amp; after</h3>
+            <p>Drag the handle to compare the first version with the redesign.</p>
+
+            <!-- Before/after slider.
+                 BEFORE: save a screenshot of the old site as ../images/case-studies/flecha-studio/before.jpg
+                 AFTER:  uses the drawn preview unless ../images/case-studies/flecha-studio/after-desktop.jpg exists -->
+            <div class="ba" id="beforeAfter">
+              <div class="ba__layer ba__after">
+                <div class="device__screen site-mini ba__mini" aria-hidden="true">
+                  <div class="site-mini__nav"><b>&rsaquo;&rsaquo;&rsaquo;</b><span>FLECHA</span><i></i><i></i><i></i></div>
+                  <p class="site-mini__eyebrow">Independent Web Design Studio</p>
+                  <p class="site-mini__title">Websites built<br><em>to move</em> business<br>forward.</p>
+                  <span class="site-mini__btn">Book a Consultation</span>
+                </div>
+                <img src="../images/case-studies/flecha-studio/after-desktop.jpg" alt="The redesigned Flecha homepage" onerror="this.remove()">
+                <span class="ba__tag ba__tag--after">After</span>
+              </div>
+              <div class="ba__layer ba__before">
+                <div class="ba__placeholder">
+                  <p>Version 1</p>
+                  <small>Add before.jpg to images/case-studies/flecha-studio/</small>
+                </div>
+                <img src="../images/case-studies/flecha-studio/before.jpg" alt="The first version of the Flecha site" onerror="this.remove()">
+                <span class="ba__tag">Before</span>
+              </div>
+              <div class="ba__handle" aria-hidden="true"><i>&lsaquo;&nbsp;&rsaquo;</i></div>
+              <input class="ba__range" type="range" min="0" max="100" value="50" aria-label="Compare before and after">
+            </div>
+          </section>
+
+          <!-- 05 DEVELOP -->
+          <section class="cs-chapter" id="develop" data-chapter="Develop">
+            <p class="cs-chapter__num">05 — Develop</p>
+            <h2 class="cs-chapter__title">Two layouts, <em>one set of files.</em></h2>
+            <p>The site is hand-coded: no page builder, no template, no heavy framework. Every page loads one stylesheet and one script, each split into three labeled parts: <strong>shared</strong> brand basics, <strong>desktop</strong> (900 pixels wide and up), and <strong>mobile</strong> (under 900). A change to one layout can't accidentally break the other.</p>
+
+            <div class="cs-compare">
+              <div class="cs-compare__col">
+                <p class="cs-compare__label">On desktop</p>
+                <ul>
+                  <li>Hover effects that reward a mouse</li>
+                  <li>Wide grids and side-by-side layouts</li>
+                  <li>Navigation that tucks away as you read</li>
+                  <li>A process timeline that unfolds left to right</li>
+                </ul>
+              </div>
+              <div class="cs-compare__col">
+                <p class="cs-compare__label">On mobile</p>
+                <ul>
+                  <li>Tap targets sized for a thumb</li>
+                  <li>Swipeable projects and pricing cards</li>
+                  <li>A full-screen menu and a sticky "Start a Project" button</li>
+                  <li>Form fields that don't trigger the iPhone zoom</li>
+                </ul>
+              </div>
+            </div>
+
+            <p>Accessibility was part of the build, not an afterthought: visitors who turn on reduced motion in their device settings get every section fully visible without animation, and all text stays readable by screen readers and search engines.</p>
+          </section>
+
+          <!-- 06 HURDLES -->
+          <section class="cs-chapter" id="hurdles" data-chapter="Hurdles">
+            <p class="cs-chapter__num">06 — Hurdles</p>
+            <h2 class="cs-chapter__title">What got in the way, <em>and how we got past it.</em></h2>
+
+            <div class="cs-hurdles">
+              <div class="cs-hurdle">
+                <p class="cs-hurdle__k">Hurdle</p>
+                <h3>The original design felt cartoony.</h3>
+                <p class="cs-hurdle__k">Solution</p>
+                <p>We stripped it back to black, white, and greys, and let typography and spacing carry the personality.</p>
+              </div>
+              <div class="cs-hurdle">
+                <p class="cs-hurdle__k">Hurdle</p>
+                <h3>Adding a mobile design without disturbing desktop.</h3>
+                <p class="cs-hurdle__k">Solution</p>
+                <p>We split the code into shared, desktop, and mobile parts, then compared the desktop pages before and after, screenshot against screenshot, to confirm nothing had moved.</p>
+              </div>
+              <div class="cs-hurdle">
+                <p class="cs-hurdle__k">Hurdle</p>
+                <h3>The process section felt flat, and the first fix didn't land.</h3>
+                <p class="cs-hurdle__k">Solution</p>
+                <p>We made it scroll-driven, revealing one step at a time. The first layout put the illustration in a corner, and it didn't work. Moving it directly beneath the step's text did.</p>
+              </div>
+              <div class="cs-hurdle">
+                <p class="cs-hurdle__k">Hurdle</p>
+                <h3>A pinned section has to fit every screen.</h3>
+                <p class="cs-hurdle__k">Solution</p>
+                <p>Type and illustration sizes adapt to the height of the screen, and we tested on large monitors, short laptops, and small phones.</p>
+              </div>
+              <div class="cs-hurdle">
+                <p class="cs-hurdle__k">Hurdle</p>
+                <h3>The sticky mobile button could cover what people were reading.</h3>
+                <p class="cs-hurdle__k">Solution</p>
+                <p>It now steps aside during the process section and near the contact form, so it never blocks content.</p>
+              </div>
+            </div>
+          </section>
+
+          <!-- 07 LAUNCH -->
+          <section class="cs-chapter" id="launch" data-chapter="Launch">
+            <p class="cs-chapter__num">07 — Launch</p>
+            <h2 class="cs-chapter__title">What shipped.</h2>
+            <ul class="cs-numbers">
+              <li><b>2</b><span>Purpose-built layouts</span></li>
+              <li><b>4</b><span>Process steps, revealed one at a time</span></li>
+              <li><b>1</b><span>Custom line illustration, chosen from 4 options</span></li>
+              <li><b>0</b><span>Templates or page builders</span></li>
+            </ul>
+            <!-- When you have real results (visits, inquiries, speed scores), replace this paragraph with them. -->
+            <p class="cs-note">We'll share results, such as visits, inquiries, and speed scores, here once there's enough data to be meaningful.</p>
+          </section>
+
+          <!-- 08 REFLECTION -->
+          <section class="cs-chapter" id="reflection" data-chapter="Reflection">
+            <p class="cs-chapter__num">08 — Reflection</p>
+            <h2 class="cs-chapter__title">What we'd <em>do differently.</em></h2>
+            <p class="cs-lead">Sketch more options before building. Choosing the step I illustration from four side-by-side mockups was fast and decisive. Doing the same for page layouts, before writing code, would have saved a round of rework on the process section.</p>
+            <p>It's the approach we now bring to client projects: show several directions early, decide together, then build once.</p>
+          </section>
+
+        </article>
+      </div>
+    </div>
+
+    <!-- ===================== NEXT STEP ===================== -->
+    <section class="cs-next section--dark" id="contact">
+      <div class="container">
+        <p class="eyebrow reveal">Next</p>
+        <h2 class="cs-next__title reveal">Have a project <em>in mind?</em></h2>
+        <div class="cs-next__actions reveal">
+          <a href="../index.html#contact" class="btn btn--light">Start a Project <span class="arrow">&rarr;</span></a>
+          <a href="../index.html#work" class="link-underline">View all work</a>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===================== FOOTER ===================== -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer__top">
+        <a href="../index.html" class="footer__brand">
+          <img src="../flecha-logo-final.png" alt="">
+          <span>FLECHA</span>
+        </a>
+        <nav class="footer__nav" aria-label="Footer">
+          <a href="../index.html#services">Services</a>
+          <a href="../index.html#work">Work</a>
+          <a href="../index.html#process">Process</a>
+          <a href="../index.html#engagements">Engagements</a>
+          <a href="../index.html#contact">Contact</a>
+        </nav>
+      </div>
+      <div class="footer__bottom">
+        <span>&copy; <span id="year"></span> Flecha Web Design. All rights reserved.</span>
+        <a href="#top" class="footer__top-link">Back to top &uarr;</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../Business_Portfoliio.js"></script>
+  <script src="Case_Study.js"></script>
+</body>
+</html>

@@ -14,6 +14,81 @@
 const MOBILE_QUERY = window.matchMedia("(max-width: 899.98px)");
 const isMobile = () => MOBILE_QUERY.matches;
 
+/* ---------- Line illustrations (shared by every page) ----------
+   buildCompass(svg) draws the step I compass into an <svg viewBox="0 0 400 400">
+   and returns { render(p) } — call render with 0 → 1 to "draw" it.        */
+function buildCompass(svg) {
+  const clamp01 = (v) => Math.max(0, Math.min(1, v));
+  const easeOut = (t) => 1 - Math.pow(1 - t, 3);
+  const NS = "http://www.w3.org/2000/svg";
+  const INK = "#141414", G5 = "#7a7a7a", G3 = "#b5b5b5", PAPER = "#f5f4f0";
+  const rad = (d) => (d * Math.PI) / 180;
+  const parts = [];
+  const el = (tag, attrs) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); svg.appendChild(e); return e; };
+  const draw = (e, s, en) => { e.setAttribute("pathLength", 1); e.style.strokeDasharray = "1 1"; e.style.strokeDashoffset = 1; parts.push({ e, s, en, k: "draw" }); return e; };
+  const fade = (e, s, en) => { e.style.opacity = 0; parts.push({ e, s, en, k: "fade" }); return e; };
+  const line = (x1, y1, x2, y2, stroke, w = 1) => el("line", { x1, y1, x2, y2, stroke, "stroke-width": w, "stroke-linecap": "round", fill: "none" });
+  const circle = (cx, cy, r, stroke, w = 1, fill = "none") => el("circle", { cx, cy, r, stroke, "stroke-width": w, fill, transform: `rotate(-90 ${cx} ${cy})` });
+  const path = (d, stroke, w = 1, fill = "none") => el("path", { d, stroke, "stroke-width": w, fill, "stroke-linecap": "round", "stroke-linejoin": "round" });
+  const text = (x, y, str, cls = "", anchor = "start") => { const t = el("text", { x, y, "text-anchor": anchor, class: cls }); t.textContent = str; return t; };
+
+  const cx = 200, cy = 214, R = 108, a0 = -38;
+  const P = [cx + R * Math.cos(rad(a0)), cy + R * Math.sin(rad(a0))];
+  const M = [(cx + P[0]) / 2, (cy + P[1]) / 2];
+  let v = [P[0] - cx, P[1] - cy]; const L = Math.hypot(v[0], v[1]); v = [v[0] / L, v[1] / L];
+  let n = [v[1], -v[0]]; if (n[1] > 0) n = [-n[0], -n[1]];
+  const H = [M[0] + n[0] * 150, M[1] + n[1] * 150];
+
+  // degree scale
+  for (let i = 0; i < 120; i++) {
+    const a = rad(i * 3 - 90), long = i % 10 === 0, mid = i % 5 === 0;
+    const r1 = 132, r2 = long ? 144 : mid ? 140 : 137;
+    const st = 0.52 + (i / 120) * 0.3;
+    fade(line(cx + r1 * Math.cos(a), cy + r1 * Math.sin(a), cx + r2 * Math.cos(a), cy + r2 * Math.sin(a), long ? G5 : G3, long ? 1 : 0.8), st, st + 0.04);
+  }
+  draw(circle(cx, cy, 132, G3, 0.8), 0.48, 0.62);
+  [["0°", 0], ["90°", 90], ["180°", 180], ["270°", 270]].forEach(([lab, d]) => {
+    const a = rad(d - 90); fade(text(cx + 156 * Math.cos(a), cy + 156 * Math.sin(a) + 3, lab, "", "middle"), 0.82, 0.9);
+  });
+  // construction rings + crosshair
+  draw(circle(cx, cy, 38, G3, 0.9), 0.28, 0.42);
+  draw(circle(cx, cy, 76, G3, 0.9), 0.34, 0.5);
+  draw(line(cx - 22, cy, cx + 22, cy, INK, 0.9), 0.22, 0.3);
+  draw(line(cx, cy - 22, cx, cy + 22, INK, 0.9), 0.24, 0.32);
+  // the swept arc
+  const a1 = a0 + 300, E = [cx + R * Math.cos(rad(a1)), cy + R * Math.sin(rad(a1))];
+  draw(path(`M${P[0]} ${P[1]} A ${R} ${R} 0 1 1 ${E[0]} ${E[1]}`, INK, 1.3), 0.5, 0.82);
+  // compass body
+  const leg = (tip, off) => {
+    const d = [tip[0] - H[0], tip[1] - H[1]], l = Math.hypot(d[0], d[1]), u = [d[0] / l, d[1] / l], q = [-u[1], u[0]];
+    return `M${H[0] + q[0] * off} ${H[1] + q[1] * off} L${tip[0] - u[0] * 18 + q[0] * 2} ${tip[1] - u[1] * 18 + q[1] * 2} L${tip[0]} ${tip[1]} L${tip[0] - u[0] * 18 - q[0] * 2} ${tip[1] - u[1] * 18 - q[1] * 2} L${H[0] - q[0] * off} ${H[1] - q[1] * off}`;
+  };
+  draw(path(leg([cx, cy], 5), INK), 0.02, 0.2);
+  draw(path(leg(P, 5), INK), 0.1, 0.28);
+  draw(circle(H[0], H[1], 9, INK, 1, PAPER), 0, 0.1);
+  draw(circle(H[0], H[1], 2.5, INK), 0.06, 0.12);
+  draw(line(H[0], H[1] - 9, H[0], H[1] - 34, INK), 0.1, 0.18);
+  draw(path(`M${H[0] - 4} ${H[1] - 34} h8 v-14 h-8 z`, INK), 0.14, 0.22);
+  fade(circle(P[0], P[1], 2.2, INK, 1, INK), 0.48, 0.52);
+  fade(circle(cx, cy, 2.2, INK, 1, INK), 0.2, 0.24);
+  fade(text(24, 386, "Fig. 01 — Survey", "cap"), 0.9, 1);
+  fade(text(376, 386, "R = 108", "", "end"), 0.9, 1);
+
+  let last = -1;
+  return {
+    render(p) {
+      if (Math.abs(p - last) < 0.002) return;
+      last = p;
+      parts.forEach(({ e, s, en, k }) => {
+        const t = easeOut(clamp01((p - s) / (en - s)));
+        if (k === "draw") e.style.strokeDashoffset = 1 - t;
+        else e.style.opacity = t;
+      });
+    },
+  };
+}
+window.FlechaArt = { buildCompass };
+
 document.addEventListener("DOMContentLoaded", () => {
 
   /* =======================================================
@@ -88,82 +163,13 @@ document.addEventListener("DOMContentLoaded", () => {
   const HOLD = 0.5;   // share of each step's scroll spent holding still before the line moves on
 
   document.documentElement.classList.add("process-js");
-  if (REDUCED) processSection.classList.add("is-static");
+  if (REDUCED && processSection) processSection.classList.add("is-static");
 
   const clamp01 = (v) => Math.max(0, Math.min(1, v));
   const easeOut = (t) => 1 - Math.pow(1 - t, 3);
 
-  /* Compass drawing (Option A) — built once, then "scrubbed" by progress 0→1 */
-  const compass = (() => {
-    const svg = artDiscover;
-    if (!svg) return { render() {} };
-    const NS = "http://www.w3.org/2000/svg";
-    const INK = "#141414", G5 = "#7a7a7a", G3 = "#b5b5b5", PAPER = "#f5f4f0";
-    const rad = (d) => (d * Math.PI) / 180;
-    const parts = [];
-    const el = (tag, attrs) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); svg.appendChild(e); return e; };
-    const draw = (e, s, en) => { e.setAttribute("pathLength", 1); e.style.strokeDasharray = "1 1"; e.style.strokeDashoffset = 1; parts.push({ e, s, en, k: "draw" }); return e; };
-    const fade = (e, s, en) => { e.style.opacity = 0; parts.push({ e, s, en, k: "fade" }); return e; };
-    const line = (x1, y1, x2, y2, stroke, w = 1) => el("line", { x1, y1, x2, y2, stroke, "stroke-width": w, "stroke-linecap": "round", fill: "none" });
-    const circle = (cx, cy, r, stroke, w = 1, fill = "none") => el("circle", { cx, cy, r, stroke, "stroke-width": w, fill, transform: `rotate(-90 ${cx} ${cy})` });
-    const path = (d, stroke, w = 1, fill = "none") => el("path", { d, stroke, "stroke-width": w, fill, "stroke-linecap": "round", "stroke-linejoin": "round" });
-    const text = (x, y, str, cls = "", anchor = "start") => { const t = el("text", { x, y, "text-anchor": anchor, class: cls }); t.textContent = str; return t; };
-
-    const cx = 200, cy = 214, R = 108, a0 = -38;
-    const P = [cx + R * Math.cos(rad(a0)), cy + R * Math.sin(rad(a0))];
-    const M = [(cx + P[0]) / 2, (cy + P[1]) / 2];
-    let v = [P[0] - cx, P[1] - cy]; const L = Math.hypot(v[0], v[1]); v = [v[0] / L, v[1] / L];
-    let n = [v[1], -v[0]]; if (n[1] > 0) n = [-n[0], -n[1]];
-    const H = [M[0] + n[0] * 150, M[1] + n[1] * 150];
-
-    // degree scale
-    for (let i = 0; i < 120; i++) {
-      const a = rad(i * 3 - 90), long = i % 10 === 0, mid = i % 5 === 0;
-      const r1 = 132, r2 = long ? 144 : mid ? 140 : 137;
-      const st = 0.52 + (i / 120) * 0.3;
-      fade(line(cx + r1 * Math.cos(a), cy + r1 * Math.sin(a), cx + r2 * Math.cos(a), cy + r2 * Math.sin(a), long ? G5 : G3, long ? 1 : 0.8), st, st + 0.04);
-    }
-    draw(circle(cx, cy, 132, G3, 0.8), 0.48, 0.62);
-    [["0°", 0], ["90°", 90], ["180°", 180], ["270°", 270]].forEach(([lab, d]) => {
-      const a = rad(d - 90); fade(text(cx + 156 * Math.cos(a), cy + 156 * Math.sin(a) + 3, lab, "", "middle"), 0.82, 0.9);
-    });
-    // construction rings + crosshair
-    draw(circle(cx, cy, 38, G3, 0.9), 0.28, 0.42);
-    draw(circle(cx, cy, 76, G3, 0.9), 0.34, 0.5);
-    draw(line(cx - 22, cy, cx + 22, cy, INK, 0.9), 0.22, 0.3);
-    draw(line(cx, cy - 22, cx, cy + 22, INK, 0.9), 0.24, 0.32);
-    // the swept arc
-    const a1 = a0 + 300, E = [cx + R * Math.cos(rad(a1)), cy + R * Math.sin(rad(a1))];
-    draw(path(`M${P[0]} ${P[1]} A ${R} ${R} 0 1 1 ${E[0]} ${E[1]}`, INK, 1.3), 0.5, 0.82);
-    // compass body
-    const leg = (tip, off) => {
-      const d = [tip[0] - H[0], tip[1] - H[1]], l = Math.hypot(d[0], d[1]), u = [d[0] / l, d[1] / l], q = [-u[1], u[0]];
-      return `M${H[0] + q[0] * off} ${H[1] + q[1] * off} L${tip[0] - u[0] * 18 + q[0] * 2} ${tip[1] - u[1] * 18 + q[1] * 2} L${tip[0]} ${tip[1]} L${tip[0] - u[0] * 18 - q[0] * 2} ${tip[1] - u[1] * 18 - q[1] * 2} L${H[0] - q[0] * off} ${H[1] - q[1] * off}`;
-    };
-    draw(path(leg([cx, cy], 5), INK), 0.02, 0.2);
-    draw(path(leg(P, 5), INK), 0.1, 0.28);
-    draw(circle(H[0], H[1], 9, INK, 1, PAPER), 0, 0.1);
-    draw(circle(H[0], H[1], 2.5, INK), 0.06, 0.12);
-    draw(line(H[0], H[1] - 9, H[0], H[1] - 34, INK), 0.1, 0.18);
-    draw(path(`M${H[0] - 4} ${H[1] - 34} h8 v-14 h-8 z`, INK), 0.14, 0.22);
-    fade(circle(P[0], P[1], 2.2, INK, 1, INK), 0.48, 0.52);
-    fade(circle(cx, cy, 2.2, INK, 1, INK), 0.2, 0.24);
-    fade(text(24, 386, "Fig. 01 — Survey", "cap"), 0.9, 1);
-    fade(text(376, 386, "R = 108", "", "end"), 0.9, 1);
-
-    let last = -1;
-    return {
-      render(p) {
-        if (Math.abs(p - last) < 0.002) return;
-        last = p;
-        parts.forEach(({ e, s, en, k }) => {
-          const t = easeOut(clamp01((p - s) / (en - s)));
-          if (k === "draw") e.style.strokeDashoffset = 1 - t;
-          else e.style.opacity = t;
-        });
-      },
-    };
-  })();
+  /* Compass drawing (Option A) — built by buildCompass() at the top of this file */
+  const compass = artDiscover ? buildCompass(artDiscover) : { render() {} };
 
   // centre of each diamond along the rail, in px (recomputed on resize)
   let markCenters = [];
@@ -316,7 +322,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const form = document.getElementById("contactForm");
   const status = document.getElementById("formStatus");
 
-  form.addEventListener("submit", async (e) => {
+  if (form) form.addEventListener("submit", async (e) => {
     e.preventDefault();
     let valid = true;
     let firstBad = null;
@@ -361,12 +367,13 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
-  form.querySelectorAll("input, textarea, select").forEach((field) => {
+  if (form) form.querySelectorAll("input, textarea, select").forEach((field) => {
     field.addEventListener("input", () => field.closest(".field").classList.remove("has-error"));
     field.addEventListener("change", () => field.closest(".field").classList.remove("has-error"));
   });
 
-  document.getElementById("year").textContent = new Date().getFullYear();
+  const yearEl = document.getElementById("year");
+  if (yearEl) yearEl.textContent = new Date().getFullYear();
 
 
   /* =======================================================
@@ -383,7 +390,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
   /* ---------- Highlight the nav link for the section on screen ---------- */
   const navLinks = document.querySelectorAll(".nav__links a");
-  const sections = [...navLinks].map((a) => document.querySelector(a.getAttribute("href"))).filter(Boolean);
+  // only same-page links (#services); links to another page (../index.html#work) are skipped
+  const sections = [...navLinks]
+    .filter((a) => (a.getAttribute("href") || "").startsWith("#"))
+    .map((a) => document.querySelector(a.getAttribute("href"))).filter(Boolean);
   if ("IntersectionObserver" in window) {
     const sectionObs = new IntersectionObserver((entries) => {
       if (isMobile()) return;
@@ -403,7 +413,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const navToggle = document.getElementById("navToggle");
   const mobileMenu = document.getElementById("mobileMenu");
   const mobileCta = document.getElementById("mobileCta");
-  const hero = document.querySelector(".hero");
+  const hero = document.querySelector(".hero, .cs-hero");   // homepage or case study
   const contact = document.getElementById("contact");
 
   /* ---------- Full-screen menu ---------- */
@@ -424,18 +434,27 @@ document.addEventListener("DOMContentLoaded", () => {
   /* ---------- Sticky "Start a Project" button ----------
      Appears after the hero, hides when the contact section is on screen. */
   let contactOnScreen = false;
-  if ("IntersectionObserver" in window) {
+  if (contact && "IntersectionObserver" in window) {
     new IntersectionObserver(([entry]) => {
       contactOnScreen = entry.isIntersecting;
       updateMobileCta();
     }, { threshold: 0.05 }).observe(contact);
   }
+  // also steps aside while the Featured Case Study card is on screen (it has its own button)
+  let featuredOnScreen = false;
+  const featuredEl = document.getElementById("featured");
+  if (featuredEl && "IntersectionObserver" in window) {
+    new IntersectionObserver(([entry]) => {
+      featuredOnScreen = entry.isIntersecting;
+      updateMobileCta();
+    }, { threshold: 0.15 }).observe(featuredEl);
+  }
   function updateMobileCta() {
     if (!mobileCta) return;
-    const pastHero = window.scrollY > hero.offsetHeight * 0.75;
+    const pastHero = window.scrollY > (hero ? hero.offsetHeight * 0.75 : 300);
     const menuOpen = mobileMenu.classList.contains("is-open");
     // also hidden while the Process section is pinned, so it never covers the step text
-    mobileCta.classList.toggle("is-visible", isMobile() && pastHero && !contactOnScreen && !menuOpen && !processPinned);
+    mobileCta.classList.toggle("is-visible", isMobile() && pastHero && !contactOnScreen && !menuOpen && !processPinned && !featuredOnScreen);
   }
 
   /* ---------- Engagements: open on the featured "Signature" card ---------- */
@@ -463,7 +482,7 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     } else {
       setMenu(false);
-      mobileCta.classList.remove("is-visible");
+      if (mobileCta) mobileCta.classList.remove("is-visible");
     }
     measureMarks();
     updateProcessLine();

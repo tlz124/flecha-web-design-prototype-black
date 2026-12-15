@@ -1,0 +1,15 @@
+Images for the Flecha case study go in this folder.
+Use these exact file names. Each one appears on the site automatically
+once it's here; until then, the drawn preview is shown instead.
+
+  cover.jpg          Homepage "Featured Case Study" card + top of the case study page
+                     (finished site, wide shot; about 1600 x 1200 pixels)
+
+  before.jpg         The first (cartoony) version of the site
+                     (screenshot of the homepage, about 1600 x 1000 pixels)
+
+  after-desktop.jpg  The redesigned homepage on desktop
+                     (screenshot, about 1600 x 1000 pixels)
+
+Tip: keep each image under about 400 KB so pages stay fast.
+You can delete this text file once the images are in place.
