@@ -87,7 +87,77 @@ function buildCompass(svg) {
     },
   };
 }
-window.FlechaArt = { buildCompass };
+/* buildWireframe(svg) draws the step II wireframe (Option B) the same way:
+   a browser frame and 12-column grid, then the page blocks and designer's notes. */
+function buildWireframe(svg) {
+  const clamp01 = (v) => Math.max(0, Math.min(1, v));
+  const easeOut = (t) => 1 - Math.pow(1 - t, 3);
+  const NS = "http://www.w3.org/2000/svg";
+  const INK = "#141414", G5 = "#7a7a7a", G3 = "#b5b5b5", G1 = "#e8e6e1", PAPER = "#f5f4f0";
+  const parts = [];
+  const el = (tag, attrs) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); svg.appendChild(e); return e; };
+  const draw = (e, s, en) => { e.setAttribute("pathLength", 1); e.style.strokeDasharray = "1 1"; e.style.strokeDashoffset = 1; parts.push({ e, s, en, k: "draw" }); return e; };
+  const fade = (e, s, en) => { e.style.opacity = 0; parts.push({ e, s, en, k: "fade" }); return e; };
+  const line = (x1, y1, x2, y2, stroke, w = 1) => el("line", { x1, y1, x2, y2, stroke, "stroke-width": w, "stroke-linecap": "round", fill: "none" });
+  const circle = (cx, cy, r, stroke, w = 1, fill = "none") => el("circle", { cx, cy, r, stroke, "stroke-width": w, fill, transform: `rotate(-90 ${cx} ${cy})` });
+  const rect = (x, y, w, h, stroke, sw = 1, fill = "none") => el("path", { d: `M${x} ${y} h${w} v${h} h${-w} Z`, stroke, "stroke-width": sw, fill, "stroke-linejoin": "round" });
+  const text = (x, y, str, cls = "", anchor = "start") => { const t = el("text", { x, y, "text-anchor": anchor, class: cls }); t.textContent = str; return t; };
+
+  const fx = 50, fy = 78, fw = 300, fh = 228;
+  // browser frame
+  draw(rect(fx, fy, fw, fh, INK, 1.2), 0, 0.14);
+  draw(line(fx, fy + 18, fx + fw, fy + 18, INK, 0.9), 0.1, 0.18);
+  [0, 1, 2].forEach((i) => fade(circle(fx + 12 + i * 10, fy + 9, 2.4, G5, 0.8), 0.14, 0.18));
+  // 12-column grid
+  const gx = fx + 18, gw = fw - 36, col = gw / 12;
+  for (let i = 0; i <= 12; i++) {
+    const st = 0.16 + i * 0.012;
+    draw(line(gx + i * col, fy + 26, gx + i * col, fy + fh - 8, G1, 1), st, st + 0.1);
+  }
+  fade(text(fx + fw / 2, fy - 10, "12 COLUMNS · 1280", "", "middle"), 0.3, 0.36);
+  // nav
+  draw(rect(gx, fy + 32, 22, 10, INK, 0.9), 0.32, 0.38);
+  [0, 1, 2].forEach((i) => draw(line(gx + gw - 70 + i * 26, fy + 37, gx + gw - 54 + i * 26, fy + 37, G5, 1.4), 0.34 + i * 0.02, 0.4 + i * 0.02));
+  // headline, body copy, button
+  [150, 120, 90].forEach((len, i) => draw(line(gx, fy + 74 + i * 17, gx + len, fy + 74 + i * 17, INK, 6), 0.42 + i * 0.04, 0.5 + i * 0.04));
+  [130, 100].forEach((len, i) => draw(line(gx, fy + 130 + i * 9, gx + len, fy + 130 + i * 9, G3, 2), 0.56 + i * 0.03, 0.62 + i * 0.03));
+  draw(rect(gx, fy + 152, 58, 16, INK, 1, INK), 0.62, 0.7);
+  // image placeholder
+  const ix = gx + col * 7.2, iy = fy + 62, iw = col * 4.8, ih = 106;
+  draw(rect(ix, iy, iw, ih, INK, 0.9), 0.48, 0.58);
+  draw(line(ix, iy, ix + iw, iy + ih, G3, 0.8), 0.58, 0.64);
+  draw(line(ix + iw, iy, ix, iy + ih, G3, 0.8), 0.6, 0.66);
+  // row of three cards
+  [0, 1, 2].forEach((i) => {
+    const st = 0.68 + i * 0.04;
+    draw(rect(gx + i * col * 4 + 2, fy + 180, col * 4 - 6, 34, G5, 0.9), st, st + 0.08);
+  });
+  // numbered designer's notes
+  const note = (n, x, y, tx, ty, st) => {
+    draw(line(x, y, tx, ty, G5, 0.7), st, st + 0.05);
+    fade(circle(tx, ty, 7, INK, 0.9, PAPER), st + 0.04, st + 0.07);
+    fade(text(tx, ty + 2.6, n, "", "middle"), st + 0.05, st + 0.08);
+  };
+  note("1", gx, fy + 74, fx - 22, fy + 60, 0.82);
+  note("2", gx + 58, fy + 160, fx - 22, fy + 200, 0.86);
+  note("3", ix + iw, iy + ih, fx + fw + 22, fy + 170, 0.9);
+  fade(text(24, 386, "Fig. 02 — Wireframe", "cap"), 0.9, 1);
+  fade(text(376, 386, "v2 · desktop", "", "end"), 0.92, 1);
+
+  let last = -1;
+  return {
+    render(p) {
+      if (Math.abs(p - last) < 0.002) return;
+      last = p;
+      parts.forEach(({ e, s, en, k }) => {
+        const t = easeOut(clamp01((p - s) / (en - s)));
+        if (k === "draw") e.style.strokeDashoffset = 1 - t;
+        else e.style.opacity = t;
+      });
+    },
+  };
+}
+window.FlechaArt = { buildCompass, buildWireframe };
 
 document.addEventListener("DOMContentLoaded", () => {
 
@@ -150,7 +220,7 @@ document.addEventListener("DOMContentLoaded", () => {
      The section stays on screen while the visitor scrolls.
      Each step: it appears → holds while they read → the line travels
      to the next diamond → the next step appears.
-     Step I's compass illustration draws itself with the scroll.      */
+     Step I's compass and step II's wireframe draw themselves with the scroll. */
   const processSection = document.getElementById("process");
   const processScroll = document.getElementById("processScroll");
   const progressBar = document.getElementById("processProgress");
@@ -159,6 +229,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const marks = [...document.querySelectorAll(".process__marks i")];
   const rail = document.querySelector(".process__rail");
   const artDiscover = document.getElementById("artDiscover");
+  const artDesign = document.getElementById("artDesign");
   const REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const HOLD = 0.5;   // share of each step's scroll spent holding still before the line moves on
 
@@ -170,6 +241,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
   /* Compass drawing (Option A) — built by buildCompass() at the top of this file */
   const compass = artDiscover ? buildCompass(artDiscover) : { render() {} };
+  /* Wireframe drawing (Option B) — built by buildWireframe() at the top of this file */
+  const wireframe = artDesign ? buildWireframe(artDesign) : { render() {} };
 
   // centre of each diamond along the rail, in px (recomputed on resize)
   let markCenters = [];
@@ -188,6 +261,7 @@ document.addEventListener("DOMContentLoaded", () => {
       marks.forEach((m) => m.classList.add("is-reached"));
       progressBar.style.width = "100%";
       compass.render(1);
+      wireframe.render(1);
       return;
     }
 
@@ -230,6 +304,10 @@ document.addEventListener("DOMContentLoaded", () => {
     // compass: starts as the section arrives, finished before step II
     const drawP = clamp01((vh * 0.6 - rect.top) / (vh * 0.6 + travel * (HOLD / n) * 0.85));
     compass.render(drawP);
+
+    // wireframe: starts as step II appears, finished before the line moves on to step III
+    const designStart = 1 / n - 0.02;
+    wireframe.render(clamp01((p - designStart) / ((HOLD / n) * 0.85 + 0.02)));
   };
   const updateProcessLine = updateProcess;   // used by the shared scroll loop
 
