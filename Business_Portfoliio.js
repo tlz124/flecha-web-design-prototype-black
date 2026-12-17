@@ -157,7 +157,67 @@ function buildWireframe(svg) {
     },
   };
 }
-window.FlechaArt = { buildCompass, buildWireframe };
+/* buildDevices(svg) draws the step III devices (Option B) the same way:
+   a desktop, tablet and phone, each showing the same page reflowed for its
+   screen, then a check mark under each. */
+function buildDevices(svg) {
+  const clamp01 = (v) => Math.max(0, Math.min(1, v));
+  const easeOut = (t) => 1 - Math.pow(1 - t, 3);
+  const NS = "http://www.w3.org/2000/svg";
+  const INK = "#141414", G5 = "#7a7a7a", PAPER = "#f5f4f0";
+  const parts = [];
+  const el = (tag, attrs) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); svg.appendChild(e); return e; };
+  const draw = (e, s, en) => { e.setAttribute("pathLength", 1); e.style.strokeDasharray = "1 1"; e.style.strokeDashoffset = 1; parts.push({ e, s, en, k: "draw" }); return e; };
+  const fade = (e, s, en) => { e.style.opacity = 0; parts.push({ e, s, en, k: "fade" }); return e; };
+  const line = (x1, y1, x2, y2, stroke, w = 1) => el("line", { x1, y1, x2, y2, stroke, "stroke-width": w, "stroke-linecap": "round", fill: "none" });
+  const path = (d, stroke, w = 1, fill = "none") => el("path", { d, stroke, "stroke-width": w, fill, "stroke-linecap": "round", "stroke-linejoin": "round" });
+  const box = (x, y, w, h, stroke, sw = 1, fill = "none") => path(`M${x} ${y} h${w} v${h} h${-w} Z`, stroke, sw, fill);
+  const rrect = (x, y, w, h, r, stroke, sw = 1, fill = "none") => el("rect", { x, y, width: w, height: h, rx: r, stroke, "stroke-width": sw, fill });
+  const text = (x, y, str, cls = "", anchor = "start") => { const t = el("text", { x, y, "text-anchor": anchor, class: cls }); t.textContent = str; return t; };
+
+  // the same page, laid out for each screen width (cols = side-by-side on wide screens)
+  const layout = (sx, sy, sw, sh, st, cols) => {
+    const pad = sw * 0.1;
+    draw(line(sx + pad, sy + pad, sx + pad + sw * 0.18, sy + pad, INK, 2), st, st + 0.04);
+    draw(line(sx + pad, sy + pad + sh * 0.2, sx + pad + sw * (cols ? 0.42 : 0.7), sy + pad + sh * 0.2, INK, 4), st + 0.03, st + 0.08);
+    draw(line(sx + pad, sy + pad + sh * 0.3, sx + pad + sw * (cols ? 0.3 : 0.5), sy + pad + sh * 0.3, INK, 4), st + 0.05, st + 0.1);
+    if (cols) draw(box(sx + sw * 0.56, sy + pad + sh * 0.12, sw * 0.34, sh * 0.4, G5, 0.8), st + 0.06, st + 0.12);
+    else draw(box(sx + pad, sy + sh * 0.5, sw - pad * 2, sh * 0.28, G5, 0.8), st + 0.06, st + 0.12);
+    draw(box(sx + pad, sy + sh * (cols ? 0.62 : 0.84), sw * (cols ? 0.2 : 0.4), sh * 0.07, INK, 0.8, INK), st + 0.1, st + 0.14);
+  };
+  // desktop monitor
+  draw(box(34, 92, 214, 136, INK, 1.2), 0, 0.14);
+  draw(path("M126 228 L120 254 M156 228 L162 254 M104 254 H178", INK), 0.1, 0.18);
+  layout(34, 92, 214, 136, 0.3, true);
+  // tablet
+  draw(rrect(266, 118, 102, 138, 7, INK, 1.2, PAPER), 0.14, 0.26);
+  layout(272, 126, 90, 122, 0.42, false);
+  // phone, in front
+  draw(rrect(214, 196, 58, 112, 9, INK, 1.2, PAPER), 0.22, 0.34);
+  layout(219, 206, 48, 92, 0.54, false);
+  // a check mark and screen width under each device
+  [[141, 276, "1440"], [317, 276, "768"], [243, 328, "390"]].forEach(([cx, cy, lab], i) => {
+    const st = 0.78 + i * 0.04;
+    draw(path(`M${cx - 7} ${cy} l5 5 l10 -11`, INK, 1.4), st, st + 0.05);
+    fade(text(cx + 12, cy + 3, lab), st + 0.02, st + 0.06);
+  });
+  fade(text(24, 386, "Fig. 03 — Responsive", "cap"), 0.9, 1);
+  fade(text(376, 386, "3 / 3 passed", "", "end"), 0.92, 1);
+
+  let last = -1;
+  return {
+    render(p) {
+      if (Math.abs(p - last) < 0.002) return;
+      last = p;
+      parts.forEach(({ e, s, en, k }) => {
+        const t = easeOut(clamp01((p - s) / (en - s)));
+        if (k === "draw") e.style.strokeDashoffset = 1 - t;
+        else e.style.opacity = t;
+      });
+    },
+  };
+}
+window.FlechaArt = { buildCompass, buildWireframe, buildDevices };
 
 document.addEventListener("DOMContentLoaded", () => {
 
@@ -220,7 +280,8 @@ document.addEventListener("DOMContentLoaded", () => {
      The section stays on screen while the visitor scrolls.
      Each step: it appears → holds while they read → the line travels
      to the next diamond → the next step appears.
-     Step I's compass and step II's wireframe draw themselves with the scroll. */
+     Step I's compass, step II's wireframe and step III's devices draw
+     themselves with the scroll. */
   const processSection = document.getElementById("process");
   const processScroll = document.getElementById("processScroll");
   const progressBar = document.getElementById("processProgress");
@@ -230,6 +291,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const rail = document.querySelector(".process__rail");
   const artDiscover = document.getElementById("artDiscover");
   const artDesign = document.getElementById("artDesign");
+  const artDevelop = document.getElementById("artDevelop");
   const REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const HOLD = 0.5;   // share of each step's scroll spent holding still before the line moves on
 
@@ -243,6 +305,8 @@ document.addEventListener("DOMContentLoaded", () => {
   const compass = artDiscover ? buildCompass(artDiscover) : { render() {} };
   /* Wireframe drawing (Option B) — built by buildWireframe() at the top of this file */
   const wireframe = artDesign ? buildWireframe(artDesign) : { render() {} };
+  /* Devices drawing (Option B) — built by buildDevices() at the top of this file */
+  const devices = artDevelop ? buildDevices(artDevelop) : { render() {} };
 
   // centre of each diamond along the rail, in px (recomputed on resize)
   let markCenters = [];
@@ -262,6 +326,7 @@ document.addEventListener("DOMContentLoaded", () => {
       progressBar.style.width = "100%";
       compass.render(1);
       wireframe.render(1);
+      devices.render(1);
       return;
     }
 
@@ -308,6 +373,10 @@ document.addEventListener("DOMContentLoaded", () => {
     // wireframe: starts as step II appears, finished before the line moves on to step III
     const designStart = 1 / n - 0.02;
     wireframe.render(clamp01((p - designStart) / ((HOLD / n) * 0.85 + 0.02)));
+
+    // devices: starts as step III appears, finished before the line moves on to step IV
+    const developStart = 2 / n - 0.02;
+    devices.render(clamp01((p - developStart) / ((HOLD / n) * 0.85 + 0.02)));
   };
   const updateProcessLine = updateProcess;   // used by the shared scroll loop
 

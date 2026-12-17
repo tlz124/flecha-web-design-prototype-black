@@ -321,7 +321,7 @@ em { font-style: italic; }
 .process-sticky { position: sticky; top: 0; overflow: hidden; display: flex; }
 .process-frame { display: flex; flex-direction: column; }
 
-/* Step illustrations (I: compass, II: wireframe) — each sits directly under its step's text */
+/* Step illustrations (I: compass, II: wireframe, III: devices) — each sits directly under its step's text */
 .step__art { margin: 0; aspect-ratio: 1 / 1; }
 .step__art svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .step__art text { font-family: var(--sans); font-size: 7.5px; letter-spacing: 0.12em; fill: var(--grey-500); }
@@ -990,7 +990,7 @@ em { font-style: italic; }
   .process-top .section-head { margin-bottom: 1.5rem; }
   .process-top .eyebrow { margin-bottom: 0.75rem; }
   .process-top .section-title { font-size: clamp(2rem, 8.5vw, 3rem); }
-  /* Illustration under the current step's text (I: compass, II: wireframe),
+  /* Illustration under the current step's text (I: compass, II: wireframe, III: devices),
      sized to whatever height the phone has left */
   .step__art { height: clamp(120px, calc(100svh - 500px), 320px); width: auto; margin: 0.75rem 0 0 -0.5rem; }
 
