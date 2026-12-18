@@ -217,7 +217,78 @@ function buildDevices(svg) {
     },
   };
 }
-window.FlechaArt = { buildCompass, buildWireframe, buildDevices };
+/* buildInsight(svg) draws the step IV analytics panel (Option L) the same way:
+   a hairline browser window titled "Since launch", a rising curve over fine
+   hatching, and three quiet indicators. */
+function buildInsight(svg) {
+  const clamp01 = (v) => Math.max(0, Math.min(1, v));
+  const easeOut = (t) => 1 - Math.pow(1 - t, 3);
+  const NS = "http://www.w3.org/2000/svg";
+  const INK = "#141414", G5 = "#7a7a7a", G3 = "#b5b5b5", G1 = "#e8e6e1";
+  const parts = [];
+  const el = (tag, attrs) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); svg.appendChild(e); return e; };
+  const draw = (e, s, en) => { e.setAttribute("pathLength", 1); e.style.strokeDasharray = "1 1"; e.style.strokeDashoffset = 1; parts.push({ e, s, en, k: "draw" }); return e; };
+  const fade = (e, s, en) => { e.style.opacity = 0; parts.push({ e, s, en, k: "fade" }); return e; };
+  const line = (x1, y1, x2, y2, stroke, w = 1) => el("line", { x1, y1, x2, y2, stroke, "stroke-width": w, "stroke-linecap": "round", fill: "none" });
+  const circle = (cx, cy, r, stroke, w = 1, fill = "none") => el("circle", { cx, cy, r, stroke, "stroke-width": w, fill, transform: `rotate(-90 ${cx} ${cy})` });
+  const path = (d, stroke, w = 1, fill = "none") => el("path", { d, stroke, "stroke-width": w, fill, "stroke-linecap": "round", "stroke-linejoin": "round" });
+  const box = (x, y, w, h, stroke, sw = 1) => path(`M${x} ${y} h${w} v${h} h${-w} Z`, stroke, sw);
+  // text with an optional class (serif / serif-i) and size
+  const text = (x, y, str, cls = "", anchor = "start", size) => {
+    const t = el("text", { x, y, "text-anchor": anchor, class: cls });
+    t.textContent = str;
+    if (size) t.style.fontSize = size + "px";
+    return t;
+  };
+
+  // window (same proportions as the step II wireframe)
+  const FX = 50, FY = 78, FW = 300, FH = 228;
+  draw(box(FX, FY, FW, FH, INK, 1), 0, 0.14);
+  draw(line(FX, FY + 20, FX + FW, FY + 20, INK, 0.7), 0.08, 0.16);
+  [0, 1, 2].forEach((i) => fade(circle(FX + 11 + i * 9, FY + 10, 2, G3, 0.8), 0.12, 0.16));
+  // heading
+  const px = FX + 26, pw = FW - 52;
+  fade(text(px, FY + 56, "Since launch", "serif", "start", 24), 0.16, 0.24);
+  fade(text(px + pw, FY + 54, "ANALYTICS", "", "end", 6.5), 0.2, 0.26);
+  draw(line(px, FY + 68, px + pw, FY + 68, INK, 0.8), 0.2, 0.3);
+  // chart: hairline curve over fine hatching
+  const cx0 = px, cy0 = FY + 156, cw = pw, ch = 70;
+  const curve = (x) => cy0 - ch * (0.12 + 0.85 * Math.pow(x, 1.7));
+  let d = "";
+  for (let i = 0; i <= 40; i++) { const x = i / 40; d += (i ? " L" : "M") + (cx0 + x * cw).toFixed(1) + " " + curve(x).toFixed(1); }
+  for (let i = 0; i <= 40; i++) {
+    const x = cx0 + (i / 40) * cw, st = 0.5 + i * 0.006;
+    fade(line(x, curve(i / 40) + 2, x, cy0, G1, 1), st, st + 0.03);
+  }
+  draw(line(cx0, cy0, cx0 + cw, cy0, G5, 0.8), 0.3, 0.4);
+  draw(path(d, INK, 1.2), 0.38, 0.66);
+  fade(circle(cx0 + cw, curve(1), 2.6, INK, 1, INK), 0.64, 0.68);
+  ["M1", "M2", "M3", "M4", "M5", "M6"].forEach((m, i) => fade(text(cx0 + (i / 5) * cw, cy0 + 12, m, "", i === 0 ? "start" : i === 5 ? "end" : "middle", 6), 0.34, 0.4));
+  // three indicators
+  const iy = FY + 186, colW = pw / 3;
+  [["VISITORS", "Rising"], ["INQUIRIES", "Rising"], ["PAGE SPEED", "Fast"]].forEach(([lab, val], i) => {
+    const x = px + i * colW, st = 0.7 + i * 0.05;
+    if (i) draw(line(x, iy, x, iy + 26, G1, 1), st, st + 0.04);
+    fade(text(x + (i ? 10 : 0), iy + 6, lab, "", "start", 6), st, st + 0.04);
+    fade(text(x + (i ? 10 : 0), iy + 24, val, "serif-i", "start", 14), st + 0.02, st + 0.06);
+  });
+  fade(text(24, 386, "Fig. 04 — Insight", "cap"), 0.9, 1);
+  fade(text(376, 386, "after launch", "", "end"), 0.92, 1);
+
+  let last = -1;
+  return {
+    render(p) {
+      if (Math.abs(p - last) < 0.002) return;
+      last = p;
+      parts.forEach(({ e, s, en, k }) => {
+        const t = easeOut(clamp01((p - s) / (en - s)));
+        if (k === "draw") e.style.strokeDashoffset = 1 - t;
+        else e.style.opacity = t;
+      });
+    },
+  };
+}
+window.FlechaArt = { buildCompass, buildWireframe, buildDevices, buildInsight };
 
 document.addEventListener("DOMContentLoaded", () => {
 
@@ -280,8 +351,8 @@ document.addEventListener("DOMContentLoaded", () => {
      The section stays on screen while the visitor scrolls.
      Each step: it appears → holds while they read → the line travels
      to the next diamond → the next step appears.
-     Step I's compass, step II's wireframe and step III's devices draw
-     themselves with the scroll. */
+     Step I's compass, step II's wireframe, step III's devices and step IV's
+     analytics panel draw themselves with the scroll. */
   const processSection = document.getElementById("process");
   const processScroll = document.getElementById("processScroll");
   const progressBar = document.getElementById("processProgress");
@@ -292,6 +363,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const artDiscover = document.getElementById("artDiscover");
   const artDesign = document.getElementById("artDesign");
   const artDevelop = document.getElementById("artDevelop");
+  const artLaunch = document.getElementById("artLaunch");
   const REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const HOLD = 0.5;   // share of each step's scroll spent holding still before the line moves on
 
@@ -307,6 +379,8 @@ document.addEventListener("DOMContentLoaded", () => {
   const wireframe = artDesign ? buildWireframe(artDesign) : { render() {} };
   /* Devices drawing (Option B) — built by buildDevices() at the top of this file */
   const devices = artDevelop ? buildDevices(artDevelop) : { render() {} };
+  /* Analytics drawing (Option L) — built by buildInsight() at the top of this file */
+  const insight = artLaunch ? buildInsight(artLaunch) : { render() {} };
 
   // centre of each diamond along the rail, in px (recomputed on resize)
   let markCenters = [];
@@ -327,6 +401,7 @@ document.addEventListener("DOMContentLoaded", () => {
       compass.render(1);
       wireframe.render(1);
       devices.render(1);
+      insight.render(1);
       return;
     }
 
@@ -377,6 +452,10 @@ document.addEventListener("DOMContentLoaded", () => {
     // devices: starts as step III appears, finished before the line moves on to step IV
     const developStart = 2 / n - 0.02;
     devices.render(clamp01((p - developStart) / ((HOLD / n) * 0.85 + 0.02)));
+
+    // analytics panel: starts as step IV appears, finished while step IV is on screen
+    const launchStart = 3 / n - 0.02;
+    insight.render(clamp01((p - launchStart) / ((HOLD / n) * 0.85 + 0.02)));
   };
   const updateProcessLine = updateProcess;   // used by the shared scroll loop
 

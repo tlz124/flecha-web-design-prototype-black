@@ -321,11 +321,13 @@ em { font-style: italic; }
 .process-sticky { position: sticky; top: 0; overflow: hidden; display: flex; }
 .process-frame { display: flex; flex-direction: column; }
 
-/* Step illustrations (I: compass, II: wireframe, III: devices) — each sits directly under its step's text */
+/* Step illustrations (I: compass, II: wireframe, III: devices, IV: analytics) — each sits directly under its step's text */
 .step__art { margin: 0; aspect-ratio: 1 / 1; }
 .step__art svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .step__art text { font-family: var(--sans); font-size: 7.5px; letter-spacing: 0.12em; fill: var(--grey-500); }
 .step__art .cap { font-family: var(--serif); font-style: italic; font-size: 12px; letter-spacing: 0.02em; }
+.step__art .serif { font-family: var(--serif); letter-spacing: 0; fill: var(--ink); }
+.step__art .serif-i { font-family: var(--serif); font-style: italic; letter-spacing: 0; fill: var(--grey-500); }
 
 .process { position: relative; }
 .process__rail { position: relative; height: 11px; }
@@ -990,7 +992,7 @@ em { font-style: italic; }
   .process-top .section-head { margin-bottom: 1.5rem; }
   .process-top .eyebrow { margin-bottom: 0.75rem; }
   .process-top .section-title { font-size: clamp(2rem, 8.5vw, 3rem); }
-  /* Illustration under the current step's text (I: compass, II: wireframe, III: devices),
+  /* Illustration under the current step's text (I: compass, II: wireframe, III: devices, IV: analytics),
      sized to whatever height the phone has left */
   .step__art { height: clamp(120px, calc(100svh - 500px), 320px); width: auto; margin: 0.75rem 0 0 -0.5rem; }
 
