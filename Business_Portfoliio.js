@@ -675,12 +675,21 @@ document.addEventListener("DOMContentLoaded", () => {
       updateMobileCta();
     }, { threshold: 0.15 }).observe(featuredEl);
   }
+  // …and while the 3D project drum (carousel.js) is on screen, so it never covers the caption
+  let drumOnScreen = false;
+  const workTrackEl = document.getElementById("workTrack");
+  if (workTrackEl && "IntersectionObserver" in window) {
+    new IntersectionObserver(([entry]) => {
+      drumOnScreen = entry.isIntersecting && workTrackEl.classList.contains("is-drum");
+      updateMobileCta();
+    }, { threshold: 0.2 }).observe(workTrackEl);
+  }
   function updateMobileCta() {
     if (!mobileCta) return;
     const pastHero = window.scrollY > (hero ? hero.offsetHeight * 0.75 : 300);
     const menuOpen = mobileMenu.classList.contains("is-open");
     // also hidden while the Process section is pinned, so it never covers the step text
-    mobileCta.classList.toggle("is-visible", isMobile() && pastHero && !contactOnScreen && !menuOpen && !processPinned && !featuredOnScreen);
+    mobileCta.classList.toggle("is-visible", isMobile() && pastHero && !contactOnScreen && !menuOpen && !processPinned && !featuredOnScreen && !drumOnScreen);
   }
 
   /* ---------- Engagements: open on the featured "Signature" card ---------- */

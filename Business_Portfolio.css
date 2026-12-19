@@ -956,6 +956,61 @@ em { font-style: italic; }
   .carousel-dots button.is-active::after { background: var(--white); border-color: var(--white); }
   .carousel-dots--dark button.is-active::after { background: var(--ink); border-color: var(--ink); }
 
+  /* ---------- Work (3D drum carousel — added by carousel.js) ----------
+     carousel.js adds .is-drum to the project track on phones only.
+     If carousel.js isn't loaded, the flat swipe row above is used instead. */
+  .work-grid.carousel.is-drum {
+    --card-w: min(64vw, 300px);
+    display: block; position: relative;
+    height: calc(var(--card-w) * 1.25 + 12px);
+    margin: 0.5rem calc(var(--pad) * -1) 0; padding: 0;
+    overflow: visible; scroll-snap-type: none;
+    perspective: 1100px; perspective-origin: 50% 45%;
+    touch-action: pan-y;                 /* up/down swipes still scroll the page */
+    user-select: none; -webkit-user-select: none;
+    outline: none;
+  }
+  .work-grid.carousel.is-drum:focus-visible { outline: 1px solid var(--grey-500); outline-offset: 6px; }
+  .work-grid.is-drum > .project {
+    position: absolute; left: 50%; top: 0;
+    width: var(--card-w); max-width: none; flex: none;
+    scroll-snap-align: none;
+    transform-origin: 50% 50%;
+    will-change: transform, filter;
+    transition: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .work-grid.is-drum .project__media { aspect-ratio: 4 / 5; border: 1px solid rgba(255,255,255,0.08); }
+  .work-grid.is-drum .project .mock { inset: 9% 9% 9%; }      /* centred, like a framed panel */
+  .work-grid.is-drum .project.is-front .project__media { border-color: rgba(255,255,255,0.22); box-shadow: 0 30px 60px rgba(0,0,0,0.6); }
+  .work-grid.is-drum .project[data-link] { cursor: pointer; }
+  /* card titles move to the caption below the drum (kept readable for screen readers) */
+  .work-grid.is-drum .project__info {
+    position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
+  }
+  .work-grid.is-drum ~ .carousel-dots[data-track="workTrack"] { display: none; }
+
+  .drum-caption {
+    display: flex; flex-direction: column; align-items: center; text-align: center;
+    gap: 0.35rem; margin-top: 1.5rem; min-height: 5.6rem;
+  }
+  .drum-caption[hidden], .drum-dots[hidden] { display: none; }
+  .drum-caption__tag { font-size: 0.64rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--grey-500); }
+  .drum-caption__title { font-family: var(--serif); font-size: clamp(1.45rem, 6.4vw, 1.9rem); line-height: 1.15; color: var(--white); }
+  .drum-caption__meta { display: flex; gap: 1rem; font-size: 0.68rem; letter-spacing: 0.16em; color: var(--grey-500); font-variant-numeric: tabular-nums; }
+  .drum-caption__count { color: var(--grey-300); }
+
+  .drum-dots { display: flex; justify-content: center; gap: 0.25rem; margin-top: 0.75rem; }
+  .drum-dots button { width: 32px; height: 32px; position: relative; }      /* large tap area */
+  .drum-dots button::after {
+    content: ""; position: absolute; left: 50%; top: 50%;
+    width: 6px; height: 6px; transform: translate(-50%, -50%) rotate(45deg);
+    border: 1px solid var(--grey-500);
+    transition: background 0.3s, border-color 0.3s;
+  }
+  .drum-dots button.is-active::after { background: var(--white); border-color: var(--white); }
+
   /* ---------- Featured Case Study (stacked) ---------- */
   .featured { margin-top: 3.5rem; padding-top: 2.5rem; }
   .featured__eyebrow { margin-bottom: 1.25rem; }

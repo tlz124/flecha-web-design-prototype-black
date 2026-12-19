@@ -208,7 +208,8 @@
              <img src="your-project.jpg" alt="Project name"> -->
         <p class="swipe-hint only-mobile" aria-hidden="true">Swipe to browse <span>&rarr;</span></p>
 
-        <!-- Desktop: grid. Mobile: horizontal swipe carousel. -->
+        <!-- Desktop: grid. Mobile: 3D drum carousel (carousel.js).
+             To make a project open its site when tapped on mobile, add data-link="https://..." to its <article>. -->
         <div class="work-grid carousel" id="workTrack">
           <article class="project project--wide reveal" data-category="professional">
             <div class="project__media">
@@ -584,7 +585,7 @@
       <div class="footer__top">
         <a href="#top" class="footer__brand">
           <img src="flecha-logo-final.png" alt="">
-          <span>FLECHA</span>
+          <span class="nav__wordmark">FLECHA<span class="nav__wordmark-sub">Web Design</span></span>
         </a>
         <nav class="footer__nav" aria-label="Footer">
           <a href="#services">Services</a>
@@ -602,5 +603,7 @@
   </footer>
 
   <script src="Business_Portfoliio.js"></script>
+  <!-- Mobile-only 3D project carousel (does nothing on desktop) -->
+  <script src="carousel.js"></script>
 </body>
 </html>
