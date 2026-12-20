@@ -17,7 +17,7 @@ const isMobile = () => MOBILE_QUERY.matches;
 /* ---------- Line illustrations (shared by every page) ----------
    buildCompass(svg) draws the step I compass into an <svg viewBox="0 0 400 400">
    and returns { render(p) } — call render with 0 → 1 to "draw" it.        */
-function buildCompass(svg) {
+function buildCompass(svg, opts = {}) {
   const clamp01 = (v) => Math.max(0, Math.min(1, v));
   const easeOut = (t) => 1 - Math.pow(1 - t, 3);
   const NS = "http://www.w3.org/2000/svg";
@@ -25,7 +25,7 @@ function buildCompass(svg) {
   const rad = (d) => (d * Math.PI) / 180;
   const parts = [];
   const el = (tag, attrs) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); svg.appendChild(e); return e; };
-  const draw = (e, s, en) => { e.setAttribute("pathLength", 1); e.style.strokeDasharray = "1 1"; e.style.strokeDashoffset = 1; parts.push({ e, s, en, k: "draw" }); return e; };
+  const draw = (e, s, en) => { e.setAttribute("pathLength", 1); e.style.strokeDasharray = "1 1"; e.style.strokeDashoffset = 1; const f = e.getAttribute("fill"), filled = !!f && f !== "none"; if (filled) e.style.fillOpacity = 0; parts.push({ e, s, en, k: "draw", filled }); return e; };
   const fade = (e, s, en) => { e.style.opacity = 0; parts.push({ e, s, en, k: "fade" }); return e; };
   const line = (x1, y1, x2, y2, stroke, w = 1) => el("line", { x1, y1, x2, y2, stroke, "stroke-width": w, "stroke-linecap": "round", fill: "none" });
   const circle = (cx, cy, r, stroke, w = 1, fill = "none") => el("circle", { cx, cy, r, stroke, "stroke-width": w, fill, transform: `rotate(-90 ${cx} ${cy})` });
@@ -57,7 +57,7 @@ function buildCompass(svg) {
   draw(line(cx, cy - 22, cx, cy + 22, INK, 0.9), 0.24, 0.32);
   // the swept arc
   const a1 = a0 + 300, E = [cx + R * Math.cos(rad(a1)), cy + R * Math.sin(rad(a1))];
-  draw(path(`M${P[0]} ${P[1]} A ${R} ${R} 0 1 1 ${E[0]} ${E[1]}`, INK, 1.3), 0.5, 0.82);
+  if (opts.frame !== false) draw(path(`M${P[0]} ${P[1]} A ${R} ${R} 0 1 1 ${E[0]} ${E[1]}`, INK, 1.3), 0.5, 0.82);
   // compass body
   const leg = (tip, off) => {
     const d = [tip[0] - H[0], tip[1] - H[1]], l = Math.hypot(d[0], d[1]), u = [d[0] / l, d[1] / l], q = [-u[1], u[0]];
@@ -79,9 +79,9 @@ function buildCompass(svg) {
     render(p) {
       if (Math.abs(p - last) < 0.002) return;
       last = p;
-      parts.forEach(({ e, s, en, k }) => {
+      parts.forEach(({ e, s, en, k, filled }) => {
         const t = easeOut(clamp01((p - s) / (en - s)));
-        if (k === "draw") e.style.strokeDashoffset = 1 - t;
+        if (k === "draw") { e.style.strokeDashoffset = 1 - t; e.style.visibility = t > 0.001 ? "" : "hidden"; if (filled) e.style.fillOpacity = t; }
         else e.style.opacity = t;
       });
     },
@@ -89,14 +89,14 @@ function buildCompass(svg) {
 }
 /* buildWireframe(svg) draws the step II wireframe (Option B) the same way:
    a browser frame and 12-column grid, then the page blocks and designer's notes. */
-function buildWireframe(svg) {
+function buildWireframe(svg, opts = {}) {
   const clamp01 = (v) => Math.max(0, Math.min(1, v));
   const easeOut = (t) => 1 - Math.pow(1 - t, 3);
   const NS = "http://www.w3.org/2000/svg";
   const INK = "#141414", G5 = "#7a7a7a", G3 = "#b5b5b5", G1 = "#e8e6e1", PAPER = "#f5f4f0";
   const parts = [];
   const el = (tag, attrs) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); svg.appendChild(e); return e; };
-  const draw = (e, s, en) => { e.setAttribute("pathLength", 1); e.style.strokeDasharray = "1 1"; e.style.strokeDashoffset = 1; parts.push({ e, s, en, k: "draw" }); return e; };
+  const draw = (e, s, en) => { e.setAttribute("pathLength", 1); e.style.strokeDasharray = "1 1"; e.style.strokeDashoffset = 1; const f = e.getAttribute("fill"), filled = !!f && f !== "none"; if (filled) e.style.fillOpacity = 0; parts.push({ e, s, en, k: "draw", filled }); return e; };
   const fade = (e, s, en) => { e.style.opacity = 0; parts.push({ e, s, en, k: "fade" }); return e; };
   const line = (x1, y1, x2, y2, stroke, w = 1) => el("line", { x1, y1, x2, y2, stroke, "stroke-width": w, "stroke-linecap": "round", fill: "none" });
   const circle = (cx, cy, r, stroke, w = 1, fill = "none") => el("circle", { cx, cy, r, stroke, "stroke-width": w, fill, transform: `rotate(-90 ${cx} ${cy})` });
@@ -105,7 +105,7 @@ function buildWireframe(svg) {
 
   const fx = 50, fy = 78, fw = 300, fh = 228;
   // browser frame
-  draw(rect(fx, fy, fw, fh, INK, 1.2), 0, 0.14);
+  if (opts.frame !== false) draw(rect(fx, fy, fw, fh, INK, 1.2), 0, 0.14);
   draw(line(fx, fy + 18, fx + fw, fy + 18, INK, 0.9), 0.1, 0.18);
   [0, 1, 2].forEach((i) => fade(circle(fx + 12 + i * 10, fy + 9, 2.4, G5, 0.8), 0.14, 0.18));
   // 12-column grid
@@ -149,9 +149,9 @@ function buildWireframe(svg) {
     render(p) {
       if (Math.abs(p - last) < 0.002) return;
       last = p;
-      parts.forEach(({ e, s, en, k }) => {
+      parts.forEach(({ e, s, en, k, filled }) => {
         const t = easeOut(clamp01((p - s) / (en - s)));
-        if (k === "draw") e.style.strokeDashoffset = 1 - t;
+        if (k === "draw") { e.style.strokeDashoffset = 1 - t; e.style.visibility = t > 0.001 ? "" : "hidden"; if (filled) e.style.fillOpacity = t; }
         else e.style.opacity = t;
       });
     },
@@ -160,14 +160,14 @@ function buildWireframe(svg) {
 /* buildDevices(svg) draws the step III devices (Option B) the same way:
    a desktop, tablet and phone, each showing the same page reflowed for its
    screen, then a check mark under each. */
-function buildDevices(svg) {
+function buildDevices(svg, opts = {}) {
   const clamp01 = (v) => Math.max(0, Math.min(1, v));
   const easeOut = (t) => 1 - Math.pow(1 - t, 3);
   const NS = "http://www.w3.org/2000/svg";
   const INK = "#141414", G5 = "#7a7a7a", PAPER = "#f5f4f0";
   const parts = [];
   const el = (tag, attrs) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); svg.appendChild(e); return e; };
-  const draw = (e, s, en) => { e.setAttribute("pathLength", 1); e.style.strokeDasharray = "1 1"; e.style.strokeDashoffset = 1; parts.push({ e, s, en, k: "draw" }); return e; };
+  const draw = (e, s, en) => { e.setAttribute("pathLength", 1); e.style.strokeDasharray = "1 1"; e.style.strokeDashoffset = 1; const f = e.getAttribute("fill"), filled = !!f && f !== "none"; if (filled) e.style.fillOpacity = 0; parts.push({ e, s, en, k: "draw", filled }); return e; };
   const fade = (e, s, en) => { e.style.opacity = 0; parts.push({ e, s, en, k: "fade" }); return e; };
   const line = (x1, y1, x2, y2, stroke, w = 1) => el("line", { x1, y1, x2, y2, stroke, "stroke-width": w, "stroke-linecap": "round", fill: "none" });
   const path = (d, stroke, w = 1, fill = "none") => el("path", { d, stroke, "stroke-width": w, fill, "stroke-linecap": "round", "stroke-linejoin": "round" });
@@ -186,7 +186,7 @@ function buildDevices(svg) {
     draw(box(sx + pad, sy + sh * (cols ? 0.62 : 0.84), sw * (cols ? 0.2 : 0.4), sh * 0.07, INK, 0.8, INK), st + 0.1, st + 0.14);
   };
   // desktop monitor
-  draw(box(34, 92, 214, 136, INK, 1.2), 0, 0.14);
+  if (opts.frame !== false) draw(box(34, 92, 214, 136, INK, 1.2), 0, 0.14);
   draw(path("M126 228 L120 254 M156 228 L162 254 M104 254 H178", INK), 0.1, 0.18);
   layout(34, 92, 214, 136, 0.3, true);
   // tablet
@@ -209,9 +209,9 @@ function buildDevices(svg) {
     render(p) {
       if (Math.abs(p - last) < 0.002) return;
       last = p;
-      parts.forEach(({ e, s, en, k }) => {
+      parts.forEach(({ e, s, en, k, filled }) => {
         const t = easeOut(clamp01((p - s) / (en - s)));
-        if (k === "draw") e.style.strokeDashoffset = 1 - t;
+        if (k === "draw") { e.style.strokeDashoffset = 1 - t; e.style.visibility = t > 0.001 ? "" : "hidden"; if (filled) e.style.fillOpacity = t; }
         else e.style.opacity = t;
       });
     },
@@ -220,14 +220,14 @@ function buildDevices(svg) {
 /* buildInsight(svg) draws the step IV analytics panel (Option L) the same way:
    a hairline browser window titled "Since launch", a rising curve over fine
    hatching, and three quiet indicators. */
-function buildInsight(svg) {
+function buildInsight(svg, opts = {}) {
   const clamp01 = (v) => Math.max(0, Math.min(1, v));
   const easeOut = (t) => 1 - Math.pow(1 - t, 3);
   const NS = "http://www.w3.org/2000/svg";
   const INK = "#141414", G5 = "#7a7a7a", G3 = "#b5b5b5", G1 = "#e8e6e1";
   const parts = [];
   const el = (tag, attrs) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); svg.appendChild(e); return e; };
-  const draw = (e, s, en) => { e.setAttribute("pathLength", 1); e.style.strokeDasharray = "1 1"; e.style.strokeDashoffset = 1; parts.push({ e, s, en, k: "draw" }); return e; };
+  const draw = (e, s, en) => { e.setAttribute("pathLength", 1); e.style.strokeDasharray = "1 1"; e.style.strokeDashoffset = 1; const f = e.getAttribute("fill"), filled = !!f && f !== "none"; if (filled) e.style.fillOpacity = 0; parts.push({ e, s, en, k: "draw", filled }); return e; };
   const fade = (e, s, en) => { e.style.opacity = 0; parts.push({ e, s, en, k: "fade" }); return e; };
   const line = (x1, y1, x2, y2, stroke, w = 1) => el("line", { x1, y1, x2, y2, stroke, "stroke-width": w, "stroke-linecap": "round", fill: "none" });
   const circle = (cx, cy, r, stroke, w = 1, fill = "none") => el("circle", { cx, cy, r, stroke, "stroke-width": w, fill, transform: `rotate(-90 ${cx} ${cy})` });
@@ -243,7 +243,7 @@ function buildInsight(svg) {
 
   // window (same proportions as the step II wireframe)
   const FX = 50, FY = 78, FW = 300, FH = 228;
-  draw(box(FX, FY, FW, FH, INK, 1), 0, 0.14);
+  if (opts.frame !== false) draw(box(FX, FY, FW, FH, INK, 1), 0, 0.14);
   draw(line(FX, FY + 20, FX + FW, FY + 20, INK, 0.7), 0.08, 0.16);
   [0, 1, 2].forEach((i) => fade(circle(FX + 11 + i * 9, FY + 10, 2, G3, 0.8), 0.12, 0.16));
   // heading
@@ -280,15 +280,123 @@ function buildInsight(svg) {
     render(p) {
       if (Math.abs(p - last) < 0.002) return;
       last = p;
-      parts.forEach(({ e, s, en, k }) => {
+      parts.forEach(({ e, s, en, k, filled }) => {
         const t = easeOut(clamp01((p - s) / (en - s)));
-        if (k === "draw") e.style.strokeDashoffset = 1 - t;
+        if (k === "draw") { e.style.strokeDashoffset = 1 - t; e.style.visibility = t > 0.001 ? "" : "hidden"; if (filled) e.style.fillOpacity = t; }
         else e.style.opacity = t;
       });
     },
   };
 }
-window.FlechaArt = { buildCompass, buildWireframe, buildDevices, buildInsight };
+/* buildProcessMorph(svg) puts all four drawings into ONE <svg> and morphs between them.
+
+   How the morph works (classy, not cartoony):
+     • One hairline outline is shared by every drawing. It is the arc the
+       compass sweeps (I), which closes and squares off into the wireframe's
+       browser window (II), settles into the desktop monitor (III), then opens
+       back out into the analytics window (IV).
+     • While that outline changes shape, the old drawing's details un-draw
+       themselves (last stroke first) and the new drawing's details draw in.
+
+   update(seg, intro) is called on scroll. seg runs 0 → 4 through the four
+   steps (same timing as the line and diamonds); intro is how far the section
+   has arrived on screen (0 → 1), used for the first drawing.
+   show(k) jumps straight to drawing k with no animation (reduced motion).   */
+function buildProcessMorph(svg) {
+  const NS = "http://www.w3.org/2000/svg";
+  const clamp01 = (v) => Math.max(0, Math.min(1, v));
+  const easeOut = (t) => 1 - Math.pow(1 - t, 3);
+  const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  const HOLD = 0.5, n = 4;
+
+  // the shared outline sits underneath the drawings
+  const outline = document.createElementNS(NS, "path");
+  [["fill", "none"], ["stroke", "#141414"], ["stroke-width", 1.2], ["stroke-linejoin", "round"], ["stroke-linecap", "round"], ["pathLength", 1]]
+    .forEach(([k, v]) => outline.setAttribute(k, v));
+  svg.appendChild(outline);
+
+  // each drawing gets its own layer, built without its outline
+  const layers = [buildCompass, buildWireframe, buildDevices, buildInsight].map((build) => {
+    const g = document.createElementNS(NS, "g");
+    svg.appendChild(g);
+    return { g, art: build(g, { frame: false }) };
+  });
+
+  // The outline's four shapes, as rounded rectangles [x, y, width, height, corner radius].
+  // A circle is just a square with fully rounded corners, so every in-between
+  // frame is a clean rounded rectangle — no wobbles or bevels.
+  const shapes = [
+    [92, 106, 216, 216, 108],     // I   the compass's circle (centre 200,214, radius 108)
+    [50, 78, 300, 228, 0],        // II  the wireframe's browser window
+    [34, 92, 214, 136, 0],        // III the desktop monitor
+    [50, 78, 300, 228, 0],        // IV  the analytics window
+  ];
+  const f2 = (v) => v.toFixed(2);
+  const roundRect = ([x, y, w, h, r]) => {
+    r = Math.min(r, w / 2, h / 2);
+    if (r < 0.01) return `M${f2(x)} ${f2(y)} H${f2(x + w)} V${f2(y + h)} H${f2(x)} Z`;
+    return `M${f2(x + r)} ${f2(y)} H${f2(x + w - r)} A${f2(r)} ${f2(r)} 0 0 1 ${f2(x + w)} ${f2(y + r)}`
+      + ` V${f2(y + h - r)} A${f2(r)} ${f2(r)} 0 0 1 ${f2(x + w - r)} ${f2(y + h)}`
+      + ` H${f2(x + r)} A${f2(r)} ${f2(r)} 0 0 1 ${f2(x)} ${f2(y + h - r)}`
+      + ` V${f2(y + r)} A${f2(r)} ${f2(r)} 0 0 1 ${f2(x + r)} ${f2(y)} Z`;
+  };
+  // step I's arc starts where the compass's pencil leg rests (-38°) and sweeps clockwise
+  const ARC_START = (-38 * Math.PI) / 180;
+  const ap = (a) => `${f2(200 + 108 * Math.cos(a))} ${f2(214 + 108 * Math.sin(a))}`;
+  const arcPath = `M${ap(ARC_START)} A108 108 0 1 1 ${ap(ARC_START + Math.PI)} A108 108 0 1 1 ${ap(ARC_START)}`;
+
+  let lastKey = "";
+  const setShape = (a, b, m) => {
+    const key = `${a}:${b}:${m.toFixed(4)}`;
+    if (key === lastKey) return;
+    lastKey = key;
+    if (a === 0 && b === 0) { outline.setAttribute("d", arcPath); return; }
+    outline.setAttribute("d", roundRect(shapes[a].map((v, i) => v + (shapes[b][i] - v) * m)));
+  };
+  const setLength = (f) => {                                // how much of the outline is drawn (0 → 1)
+    outline.style.opacity = f <= 0.001 ? 0 : 1;
+    outline.style.strokeDasharray = f >= 0.999 ? "none" : "1 1";
+    outline.style.strokeDashoffset = f >= 0.999 ? 0 : 1 - f;
+  };
+  const setDetail = (k, d) => {
+    layers[k].g.style.display = d <= 0.001 ? "none" : "";
+    layers[k].art.render(d);
+  };
+
+  return {
+    update(seg, intro) {
+      // details: draw in as their step arrives, un-draw as the line moves on
+      for (let k = 0; k < n; k++) {
+        const inP = k === 0 ? intro : clamp01((seg - (k - 0.2)) / 0.55);
+        const outP = k < n - 1 ? 1 - clamp01((seg - (k + HOLD)) / ((1 - HOLD) * 0.45)) : 1;
+        setDetail(k, Math.min(inP, outP));
+      }
+      // the shared outline
+      if (seg < HOLD) {                                     // step I: the compass sweeps its 300° arc
+        setShape(0, 0, 0);
+        setLength((5 / 6) * easeOut(clamp01((intro - 0.5) / 0.32)));
+        return;
+      }
+      const k = Math.min(Math.floor(seg), n - 1);
+      const t = k < n - 1 ? clamp01((seg - k - HOLD) / (1 - HOLD)) : 0;   // 0 → 1 while the line travels
+      if (k === 0) {                                        // the arc closes into a circle, then eases into the window
+        const close = clamp01(t / 0.25);
+        if (close < 1) { setShape(0, 0, 0); setLength(5 / 6 + (1 / 6) * easeInOut(close)); }
+        else { setLength(1); setShape(0, 1, easeInOut(clamp01((t - 0.25) / 0.6))); }
+      } else {
+        setLength(1);
+        setShape(k, Math.min(k + 1, n - 1), easeInOut(clamp01((t - 0.15) / 0.7)));
+      }
+    },
+    show(k) {
+      k = Math.max(0, Math.min(n - 1, k));
+      layers.forEach((_, i) => setDetail(i, i === k ? 1 : 0));
+      setShape(k, k === 0 ? 0 : k, 0);
+      setLength(1);
+    },
+  };
+}
+window.FlechaArt = { buildCompass, buildWireframe, buildDevices, buildInsight, buildProcessMorph };
 
 document.addEventListener("DOMContentLoaded", () => {
 
@@ -351,8 +459,8 @@ document.addEventListener("DOMContentLoaded", () => {
      The section stays on screen while the visitor scrolls.
      Each step: it appears → holds while they read → the line travels
      to the next diamond → the next step appears.
-     Step I's compass, step II's wireframe, step III's devices and step IV's
-     analytics panel draw themselves with the scroll. */
+     One large drawing sits in the middle and morphs from step to step:
+     compass (I) → wireframe (II) → devices (III) → analytics panel (IV). */
   const processSection = document.getElementById("process");
   const processScroll = document.getElementById("processScroll");
   const progressBar = document.getElementById("processProgress");
@@ -360,27 +468,25 @@ document.addEventListener("DOMContentLoaded", () => {
   const steps = [...document.querySelectorAll(".process__steps .step")];
   const marks = [...document.querySelectorAll(".process__marks i")];
   const rail = document.querySelector(".process__rail");
-  const artDiscover = document.getElementById("artDiscover");
-  const artDesign = document.getElementById("artDesign");
-  const artDevelop = document.getElementById("artDevelop");
-  const artLaunch = document.getElementById("artLaunch");
+  const artSvg = document.getElementById("processArt");
+  const indexBtns = [...document.querySelectorAll(".process__index button")];
+  const ART_LABELS = [
+    "Line drawing of a drafting compass sweeping an arc",
+    "Line drawing of a website wireframe on a twelve-column grid",
+    "Line drawing of a desktop, tablet and phone each showing the same page, each with a check mark",
+    "Line drawing of an analytics panel titled Since launch, with a rising curve and three indicators",
+  ];
   const REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const HOLD = 0.5;   // share of each step's scroll spent holding still before the line moves on
 
   document.documentElement.classList.add("process-js");
-  if (REDUCED && processSection) processSection.classList.add("is-static");
 
   const clamp01 = (v) => Math.max(0, Math.min(1, v));
   const easeOut = (t) => 1 - Math.pow(1 - t, 3);
 
-  /* Compass drawing (Option A) — built by buildCompass() at the top of this file */
-  const compass = artDiscover ? buildCompass(artDiscover) : { render() {} };
-  /* Wireframe drawing (Option B) — built by buildWireframe() at the top of this file */
-  const wireframe = artDesign ? buildWireframe(artDesign) : { render() {} };
-  /* Devices drawing (Option B) — built by buildDevices() at the top of this file */
-  const devices = artDevelop ? buildDevices(artDevelop) : { render() {} };
-  /* Analytics drawing (Option L) — built by buildInsight() at the top of this file */
-  const insight = artLaunch ? buildInsight(artLaunch) : { render() {} };
+  /* The morphing drawing — built by buildProcessMorph() at the top of this file */
+  const morph = artSvg ? buildProcessMorph(artSvg) : { update() {}, show() {} };
+  let labelStep = -2;
 
   // centre of each diamond along the rail, in px (recomputed on resize)
   let markCenters = [];
@@ -393,17 +499,6 @@ document.addEventListener("DOMContentLoaded", () => {
   let processPinned = false;
   const updateProcess = () => {
     if (!processScroll || !steps.length) return;
-
-    if (REDUCED) {                                  // static fallback
-      steps.forEach((s) => s.classList.add("is-shown"));
-      marks.forEach((m) => m.classList.add("is-reached"));
-      progressBar.style.width = "100%";
-      compass.render(1);
-      wireframe.render(1);
-      devices.render(1);
-      insight.render(1);
-      return;
-    }
 
     const vh = window.innerHeight;
     const rect = processScroll.getBoundingClientRect();
@@ -430,6 +525,10 @@ document.addEventListener("DOMContentLoaded", () => {
       s.classList.toggle("is-past", i < current);
     });
     marks.forEach((m, i) => m.classList.toggle("is-reached", i <= current));
+    indexBtns.forEach((b, i) => {
+      b.classList.toggle("is-current", i === Math.max(0, current));
+      b.classList.toggle("is-past", i < current);
+    });
     processCount.textContent = String(Math.max(1, current + 1)).padStart(2, "0");
 
     // line fill: from diamond to diamond
@@ -441,22 +540,22 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     progressBar.style.width = `${fill}px`;
 
-    // compass: starts as the section arrives, finished before step II
-    const drawP = clamp01((vh * 0.6 - rect.top) / (vh * 0.6 + travel * (HOLD / n) * 0.85));
-    compass.render(drawP);
-
-    // wireframe: starts as step II appears, finished before the line moves on to step III
-    const designStart = 1 / n - 0.02;
-    wireframe.render(clamp01((p - designStart) / ((HOLD / n) * 0.85 + 0.02)));
-
-    // devices: starts as step III appears, finished before the line moves on to step IV
-    const developStart = 2 / n - 0.02;
-    devices.render(clamp01((p - developStart) / ((HOLD / n) * 0.85 + 0.02)));
-
-    // analytics panel: starts as step IV appears, finished while step IV is on screen
-    const launchStart = 3 / n - 0.02;
-    insight.render(clamp01((p - launchStart) / ((HOLD / n) * 0.85 + 0.02)));
+    // the drawing: the compass draws as the section arrives, then each step morphs into the next
+    const intro = clamp01((vh * 0.6 - rect.top) / (vh * 0.6 + travel * (HOLD / n) * 0.85));
+    if (REDUCED) morph.show(current);               // reduced motion: switch drawings without animating
+    else morph.update(Math.min(p * n, n - 0.0001), intro);
+    if (artSvg && current !== labelStep) {
+      labelStep = current;
+      artSvg.setAttribute("aria-label", ART_LABELS[Math.max(0, current)]);
+    }
   };
+
+  // Desktop step list beside the drawing: click a step to scroll to it
+  indexBtns.forEach((btn, i) => btn.addEventListener("click", () => {
+    const top = processScroll.getBoundingClientRect().top + window.scrollY;
+    const travel = processScroll.offsetHeight - window.innerHeight;
+    window.scrollTo({ top: top + travel * ((i + 0.3) / steps.length), behavior: REDUCED ? "auto" : "smooth" });
+  }));
   const updateProcessLine = updateProcess;   // used by the shared scroll loop
 
   /* ---------- FAQ accordion ---------- */
