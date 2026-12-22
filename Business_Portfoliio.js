@@ -396,7 +396,77 @@ function buildProcessMorph(svg) {
     },
   };
 }
-window.FlechaArt = { buildCompass, buildWireframe, buildDevices, buildInsight, buildProcessMorph };
+/* buildElevation(svg) draws the Services 01 illustration (Custom Website Design, Option D):
+   a web page drawn like an architect's elevation, with floor lines, dimension
+   lines, a section marker and a title block marked "Bespoke". Same { render(p) } API. */
+function buildElevation(svg) {
+  const clamp01 = (v) => Math.max(0, Math.min(1, v));
+  const easeOut = (t) => 1 - Math.pow(1 - t, 3);
+  const NS = "http://www.w3.org/2000/svg";
+  const INK = "#141414", G5 = "#7a7a7a", G3 = "#b5b5b5";
+  const parts = [];
+  const el = (tag, attrs) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); svg.appendChild(e); return e; };
+  const draw = (e, s, en) => { e.setAttribute("pathLength", 1); e.style.strokeDasharray = "1 1"; e.style.strokeDashoffset = 1; parts.push({ e, s, en, k: "draw" }); return e; };
+  const fade = (e, s, en) => { e.style.opacity = 0; parts.push({ e, s, en, k: "fade" }); return e; };
+  const line = (x1, y1, x2, y2, stroke, w = 1) => el("line", { x1, y1, x2, y2, stroke, "stroke-width": w, "stroke-linecap": "round", fill: "none" });
+  const path = (d, stroke, w = 1) => el("path", { d, stroke, "stroke-width": w, fill: "none", "stroke-linecap": "round", "stroke-linejoin": "round" });
+  const box = (x, y, w, h, stroke, sw = 1) => path(`M${x} ${y} h${w} v${h} h${-w} Z`, stroke, sw);
+  const circle = (cx, cy, r, stroke, w = 1) => el("circle", { cx, cy, r, stroke, "stroke-width": w, fill: "none", transform: `rotate(-90 ${cx} ${cy})` });
+  const text = (x, y, str, cls = "", anchor = "start", size) => { const t = el("text", { x, y, "text-anchor": anchor, class: cls }); t.textContent = str; if (size) t.style.fontSize = size + "px"; return t; };
+
+  const X = 92, Y = 62, W = 216, H = 236;
+  draw(box(X, Y, W, H, INK, 1.2), 0, 0.14);
+  // the "floors" of the page
+  [[0.08, "NAV"], [0.46, "HERO"], [0.74, "SERVICES"]].forEach(([f, lab], i) => {
+    const y = Y + H * f, st = 0.14 + i * 0.05;
+    draw(line(X, y, X + W, y, G5, 0.8), st, st + 0.08);
+    fade(text(X + W + 8, y + (i ? -4 : 6), lab, "", "start", 5.5), st + 0.06, st + 0.1);
+  });
+  // contents
+  draw(box(X + 12, Y + 6, 18, 8, INK, 0.8), 0.3, 0.34);
+  [0, 1, 2].forEach((i) => draw(line(X + W - 70 + i * 22, Y + 10, X + W - 56 + i * 22, Y + 10, G5, 1.2), 0.32, 0.36));
+  draw(line(X + 16, Y + 52, X + 130, Y + 52, INK, 6), 0.34, 0.42);
+  draw(line(X + 16, Y + 68, X + 100, Y + 68, INK, 6), 0.37, 0.45);
+  draw(line(X + 16, Y + 84, X + 110, Y + 84, G3, 2), 0.4, 0.46);
+  draw(circle(X + 168, Y + 66, 30, G5, 0.8), 0.38, 0.48);
+  [0, 1, 2].forEach((i) => draw(box(X + 12 + i * 66, Y + H * 0.5 + 6, 60, 50, G5, 0.8), 0.44 + i * 0.03, 0.52 + i * 0.03));
+  [0, 1, 2, 3].forEach((i) => draw(line(X + 16, Y + H * 0.78 + 12 + i * 9, X + 16 + [150, 120, 170, 90][i], Y + H * 0.78 + 12 + i * 9, G3, 2), 0.5 + i * 0.02, 0.56 + i * 0.02));
+  // dimension lines
+  const dy = Y + H + 18;
+  draw(line(X, dy, X + W, dy, G5, 0.7), 0.6, 0.68);
+  draw(path(`M${X} ${dy - 4} V${dy + 4} M${X + W} ${dy - 4} V${dy + 4}`, G5, 0.7), 0.64, 0.68);
+  fade(text(X + W / 2, dy - 4, "1280", "", "middle", 6.5), 0.66, 0.7);
+  const dx = X - 20;
+  draw(line(dx, Y, dx, Y + H * 0.46, G5, 0.7), 0.62, 0.7);
+  draw(path(`M${dx - 4} ${Y} H${dx + 4} M${dx - 4} ${Y + H * 0.46} H${dx + 4}`, G5, 0.7), 0.66, 0.7);
+  fade(text(dx - 6, Y + H * 0.23, "FOLD", "", "end", 5.5), 0.68, 0.72);
+  // section marker
+  draw(circle(X + W + 30, Y + H * 0.6, 9, INK, 0.9), 0.7, 0.76);
+  fade(text(X + W + 30, Y + H * 0.6 + 4, "A", "serif", "middle", 11), 0.74, 0.78);
+  draw(line(X + W + 4, Y + H * 0.6, X + W + 21, Y + H * 0.6, INK, 0.8), 0.72, 0.76);
+  // title block
+  const tx = 262, ty = 330;
+  draw(box(tx, ty, 112, 40, INK, 0.9), 0.76, 0.84);
+  draw(line(tx, ty + 16, tx + 112, ty + 16, INK, 0.6), 0.8, 0.84);
+  draw(line(tx + 62, ty + 16, tx + 62, ty + 40, INK, 0.6), 0.82, 0.86);
+  fade(text(tx + 6, ty + 11, "FLECHA — DWG 01", "", "start", 5.5), 0.84, 0.88);
+  fade(text(tx + 6, ty + 33, "Bespoke", "serif-i", "start", 12), 0.86, 0.9);
+  fade(text(tx + 68, ty + 31, "SCALE 1:1", "", "start", 5.5), 0.86, 0.9);
+
+  let last = -1;
+  return {
+    render(p) {
+      if (Math.abs(p - last) < 0.002) return;
+      last = p;
+      parts.forEach(({ e, s, en, k }) => {
+        const t = easeOut(clamp01((p - s) / (en - s)));
+        if (k === "draw") { e.style.strokeDashoffset = 1 - t; e.style.visibility = t > 0.001 ? "" : "hidden"; }
+        else e.style.opacity = t;
+      });
+    },
+  };
+}
+window.FlechaArt = { buildCompass, buildWireframe, buildDevices, buildInsight, buildProcessMorph, buildElevation };
 
 document.addEventListener("DOMContentLoaded", () => {
 
@@ -558,6 +628,27 @@ document.addEventListener("DOMContentLoaded", () => {
   }));
   const updateProcessLine = updateProcess;   // used by the shared scroll loop
 
+  /* ---------- Services: each drawing draws itself once its row scrolls into view ---------- */
+  document.querySelectorAll(".service__art svg[data-art]").forEach((svg) => {
+    const build = window.FlechaArt[svg.dataset.art];
+    if (!build) return;
+    const art = build(svg);
+    if (REDUCED || !("IntersectionObserver" in window)) { art.render(1); return; }
+    art.render(0);
+    const io = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      io.disconnect();
+      const t0 = performance.now(), dur = isMobile() ? 2200 : 2600;
+      const tick = (now) => {
+        const p = clamp01((now - t0) / dur);
+        art.render(p);
+        if (p < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }, { threshold: 0.5 });
+    io.observe(svg);
+  });
+
   /* ---------- FAQ accordion ---------- */
   document.querySelectorAll(".faq__item").forEach((item) => {
     const q = item.querySelector(".faq__q");
@@ -709,22 +800,54 @@ document.addEventListener("DOMContentLoaded", () => {
   let lastY = window.scrollY;
   const desktopNavAutoHide = () => {
     const y = window.scrollY;
+    if (deskMenu && deskMenu.classList.contains("is-open")) { lastY = y; return; }   // keep the bar while the menu is open
     nav.classList.toggle("is-hidden", y > lastY && y > 500);
     lastY = y;
   };
 
+  /* ---------- Menu button (top right) + "index card" menu ----------
+     Opens a small card of links under the button. Closes on a link click,
+     a click anywhere else, or Escape.                                     */
+  const deskBtn = document.getElementById("deskMenuBtn");
+  const deskMenu = document.getElementById("deskMenu");
+  const setDeskMenu = (open) => {
+    if (!deskBtn || !deskMenu) return;
+    deskMenu.classList.toggle("is-open", open);
+    deskBtn.classList.toggle("is-open", open);
+    deskBtn.setAttribute("aria-expanded", String(open));
+    deskBtn.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+    deskMenu.setAttribute("aria-hidden", String(!open));
+    if (open) nav.classList.remove("is-hidden");
+  };
+  if (deskBtn && deskMenu) {
+    deskBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      setDeskMenu(!deskMenu.classList.contains("is-open"));
+    });
+    deskMenu.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => setDeskMenu(false)));
+    document.addEventListener("click", (e) => {
+      if (deskMenu.classList.contains("is-open") && !deskMenu.contains(e.target)) setDeskMenu(false);
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && deskMenu.classList.contains("is-open")) { setDeskMenu(false); deskBtn.focus(); }
+    });
+  }
+  const deskLinks = deskMenu ? [...deskMenu.querySelectorAll('.desk-menu__links a[href^="#"]')] : [];
+
   /* ---------- Highlight the nav link for the section on screen ---------- */
   const navLinks = document.querySelectorAll(".nav__links a");
   // only same-page links (#services); links to another page (../index.html#work) are skipped
-  const sections = [...navLinks]
-    .filter((a) => (a.getAttribute("href") || "").startsWith("#"))
-    .map((a) => document.querySelector(a.getAttribute("href"))).filter(Boolean);
+  const sections = [...new Set([...navLinks, ...deskLinks]
+    .map((a) => a.getAttribute("href") || "")
+    .filter((h) => h.startsWith("#")))]
+    .map((h) => document.querySelector(h)).filter(Boolean);
   if ("IntersectionObserver" in window) {
     const sectionObs = new IntersectionObserver((entries) => {
       if (isMobile()) return;
       entries.forEach((entry) => {
         if (!entry.isIntersecting) return;
         navLinks.forEach((a) => a.classList.toggle("is-active", a.getAttribute("href") === `#${entry.target.id}`));
+        deskLinks.forEach((a) => a.classList.toggle("is-current", a.getAttribute("href") === `#${entry.target.id}`));
       });
     }, { rootMargin: "-45% 0px -50% 0px" });
     sections.forEach((s) => sectionObs.observe(s));
@@ -810,6 +933,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (isMobile()) {
       nav.classList.remove("is-hidden");
       navLinks.forEach((a) => a.classList.remove("is-active"));
+      setDeskMenu(false);
       requestAnimationFrame(() => {
         centerFeaturedTier();
         carousels.forEach((c) => c.build());

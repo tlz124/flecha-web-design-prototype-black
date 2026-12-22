@@ -222,6 +222,12 @@ em { font-style: italic; }
 .service__num { font-size: 0.8rem; letter-spacing: 0.15em; color: var(--grey-500); }
 .service__title { font-family: var(--serif); font-weight: 500; line-height: 1.1; }
 .service__desc { color: var(--grey-700); font-weight: 300; }
+/* Service illustrations (01: architect's elevation) */
+.service__art { margin: 0; aspect-ratio: 344 / 330; }
+.service__art svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.service__art text { font-family: var(--sans); font-size: 7.5px; letter-spacing: 0.12em; fill: var(--grey-500); }
+.service__art .serif { font-family: var(--serif); letter-spacing: 0; fill: var(--ink); }
+.service__art .serif-i { font-family: var(--serif); font-style: italic; letter-spacing: 0; fill: var(--grey-500); }
 
 /* ---------- Work (shared look) ---------- */
 .filter {
@@ -534,6 +540,67 @@ em { font-style: italic; }
   .nav__cta { padding: 0.75rem 1.4rem; }
   .nav__toggle { display: none; }
 
+  /* ---------- Menu button + "index card" menu (top right) ---------- */
+  .nav__inner { position: relative; justify-content: flex-start; }
+  .nav__links { margin: 0 auto; }                  /* links stay centred between logo and button */
+  .nav__menu-btn { position: relative; width: 48px; height: 48px; flex: none; margin: 0 -12px 0 -0.75rem; }
+  .nav__menu-btn:focus-visible { outline: 1px solid var(--grey-300); outline-offset: 2px; }
+  .nav__menu-btn span {
+    position: absolute; left: 12px; top: 24px; width: 24px; height: 1px; background: var(--white);
+    transition: transform 0.5s var(--ease), top 0.5s var(--ease);
+  }
+  .nav__menu-btn span:nth-child(1) { top: 18px; }
+  .nav__menu-btn span:nth-child(2) { transform: scaleX(0.5); transform-origin: left; }
+  .nav__menu-btn span:nth-child(3) { top: 30px; transform: scaleX(0.75); transform-origin: left; }
+  .nav__menu-btn:hover span:nth-child(2) { transform: scaleX(1); }
+  .nav__menu-btn:hover span:nth-child(3) { transform: scaleX(0.35); }
+  .nav__menu-btn.is-open span { top: 24px; transform-origin: center; }
+  .nav__menu-btn.is-open span:nth-child(1) { transform: rotate(45deg); }
+  .nav__menu-btn.is-open span:nth-child(2) { transform: scaleX(0); }
+  .nav__menu-btn.is-open span:nth-child(3) { transform: rotate(-45deg); }
+
+  .desk-menu {
+    position: absolute; top: calc(100% + 0.9rem); right: var(--pad);
+    width: 340px; max-height: calc(100vh - 7rem); overflow-y: auto;
+    padding: 1.4rem 1.6rem 1.25rem;
+    background: var(--paper); color: var(--ink);
+    box-shadow: 0 30px 60px rgba(0,0,0,0.45);
+    transform-origin: top right;
+    opacity: 0; visibility: hidden; transform: translateY(-8px) scale(0.98);
+    transition: opacity 0.35s var(--ease), transform 0.5s var(--ease), visibility 0.4s;
+  }
+  .desk-menu.is-open { opacity: 1; visibility: visible; transform: none; }
+  .desk-menu::before {                                /* little pointer up to the button */
+    content: ""; position: absolute; top: -6px; right: 6px;
+    width: 11px; height: 11px; background: var(--paper); transform: rotate(45deg);
+  }
+  .nav.is-scrolled .desk-menu { top: calc(100% + 0.6rem); }
+  .desk-menu__label {
+    font-size: 0.62rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--grey-500);
+    padding-bottom: 0.65rem; border-bottom: 1px solid var(--ink);
+  }
+  .desk-menu__links a {
+    position: relative; display: flex; justify-content: space-between; align-items: baseline; gap: 1rem;
+    padding: 0.55rem 0; border-bottom: 1px solid var(--grey-100);
+    font-family: var(--serif); font-weight: 500; font-size: 1.3rem; line-height: 1.15;
+  }
+  .desk-menu__links small { font-family: var(--sans); font-size: 0.7rem; letter-spacing: 0.06em; color: var(--grey-500); transition: color 0.3s; }
+  .desk-menu__links a::after {
+    content: ""; position: absolute; left: 0; bottom: -1px; width: 100%; height: 1px; background: var(--ink);
+    transform: scaleX(0); transform-origin: left; transition: transform 0.45s var(--ease);
+  }
+  .desk-menu__links a:hover::after, .desk-menu__links a:focus-visible::after, .desk-menu__links a.is-current::after { transform: scaleX(1); }
+  .desk-menu__links a:hover small, .desk-menu__links a.is-current small { color: var(--ink); }
+  .desk-menu__links a:focus-visible, .desk-menu__cta:focus-visible { outline: none; }
+  .desk-menu__cta {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-top: 1rem; padding: 0.85rem 1rem;
+    background: var(--ink); color: var(--white);
+    font-size: 0.72rem; font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase;
+  }
+  .desk-menu__cta .arrow { transition: transform 0.4s var(--ease); }
+  .desk-menu__cta:hover .arrow, .desk-menu__cta:focus-visible .arrow { transform: translateX(5px); }
+
   /* ---------- Hero ---------- */
   .hero { min-height: 100vh; min-height: 100svh; padding: 9rem 0 6rem; }
   .hero__grid-lines { grid-template-columns: repeat(4, 1fr); }
@@ -595,7 +662,7 @@ em { font-style: italic; }
   /* ---------- Services ---------- */
   .service {
     display: grid;
-    grid-template-columns: 5rem 1fr 1.2fr 3rem;
+    grid-template-columns: 5rem 1fr 1.2fr 12rem 3rem;
     align-items: center;
     gap: 2rem;
     padding: 2.25rem 0;
@@ -613,7 +680,9 @@ em { font-style: italic; }
   .service__num { padding-left: 0.5rem; }
   .service__title { font-size: clamp(1.5rem, 2.6vw, 2.25rem); }
   .service__desc { font-size: 0.95rem; }
-  .service__arrow { font-size: 1.5rem; justify-self: end; padding-right: 0.5rem; transform: translateX(-12px); opacity: 0.3; }
+  .service__arrow { font-size: 1.5rem; justify-self: end; padding-right: 0.5rem; transform: translateX(-12px); opacity: 0.3; grid-column: 5; }
+  .service__art { grid-column: 4; width: 100%; transition: filter 0.5s var(--ease), transform 0.5s var(--ease) !important; }
+  .service:hover .service__art { filter: invert(1); }     /* the drawing turns white on the black hover fill */
   .service:hover::before { transform: scaleY(1); }
   .service:hover .service__title, .service:hover .service__arrow { color: var(--white); }
   .service:hover .service__desc, .service:hover .service__num { color: var(--grey-300); }
@@ -769,10 +838,12 @@ em { font-style: italic; }
 
   /* ---------- Smaller desktops / landscape tablets (900–1080px) ---------- */
   @media (max-width: 1080px) {
-    .nav__links { gap: 1.6rem; }
-    .service { grid-template-columns: 3.5rem 1fr 3rem; }
+    .nav__links { display: none; }                 /* the menu card has them */
+    .nav__cta { margin-left: auto; }
+    .service { grid-template-columns: 3.5rem 1fr 9rem 3rem; }
     .service__desc { grid-column: 2 / 3; grid-row: 2; }
-    .service__arrow { grid-row: 1 / 3; grid-column: 3; }
+    .service__art { grid-row: 1 / 3; grid-column: 3; }
+    .service__arrow { grid-row: 1 / 3; grid-column: 4; }
     .process-section { --process-gap: 1.5rem; }
     .process__stage { gap: 1.75rem; }
     .process__index button { font-size: 1.05rem; }
@@ -799,6 +870,10 @@ em { font-style: italic; }
 
   body { font-size: 1rem; line-height: 1.65; }
   html { scroll-padding-top: var(--nav-h); }
+  /* The 3D project drum's side cards reach past the screen edge: trim them right here,
+     so the page is never wider than the phone. (Not on html/body: that would stop
+     the Process section from staying pinned while you scroll.)                      */
+  #work { overflow-x: hidden; overflow-x: clip; }
 
   .section-title { font-size: clamp(2.4rem, 10vw, 3.6rem); line-height: 1.04; }
   .eyebrow { margin-bottom: 1.25rem; font-size: 0.68rem; }
@@ -935,6 +1010,7 @@ em { font-style: italic; }
   .service__title { font-size: 1.6rem; }
   .service__desc { grid-column: 2; font-size: 0.95rem; }
   .service__arrow { display: none; }
+  .service__art { grid-column: 2; width: min(100%, 260px); margin-top: 1rem; }
 
   /* ---------- Work (swipe carousel) ---------- */
   .filters {

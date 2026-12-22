@@ -41,6 +41,24 @@
 
       <a href="#contact" class="btn btn--outline-light nav__cta">Start a Project</a>
 
+      <!-- ===== DESKTOP ONLY: menu button + "index card" menu (Option E) ===== -->
+      <button class="nav__menu-btn only-desktop" id="deskMenuBtn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="deskMenu">
+        <span></span><span></span><span></span>
+      </button>
+      <div class="desk-menu only-desktop" id="deskMenu" aria-hidden="true">
+        <p class="desk-menu__label">On this site</p>
+        <nav class="desk-menu__links" aria-label="Site menu">
+          <a href="#intro">The Studio<small>Who we are</small></a>
+          <a href="#services">Services<small>What we do</small></a>
+          <a href="#work">Work<small>Recent projects</small></a>
+          <a href="case-studies/flecha-studio.html">Case study<small>Behind the scenes</small></a>
+          <a href="#process">Process<small>Idea to launch</small></a>
+          <a href="#engagements">Engagements<small>Ways to work together</small></a>
+          <a href="#faq">FAQ<small>Common questions</small></a>
+        </nav>
+        <a href="#contact" class="desk-menu__cta">Start a Project <span class="arrow">&rarr;</span></a>
+      </div>
+
       <button class="nav__toggle" id="navToggle" aria-label="Open menu" aria-expanded="false">
         <span></span><span></span>
       </button>
@@ -153,6 +171,10 @@
             <span class="service__num">01</span>
             <h3 class="service__title">Custom Website Design</h3>
             <p class="service__desc">Bespoke layouts designed around your brand, audience, and goals — never a recycled theme.</p>
+            <!-- Service 01 illustration (architect's elevation), drawn by Business_Portfoliio.js -->
+            <figure class="service__art">
+              <svg data-art="buildElevation" viewBox="36 48 344 330" role="img" aria-label="Line drawing of a web page drawn like an architect's elevation, with dimension lines and a title block marked Bespoke"></svg>
+            </figure>
             <span class="service__arrow">&rarr;</span>
           </li>
           <li class="service reveal">
