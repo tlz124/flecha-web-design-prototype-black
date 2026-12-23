@@ -466,7 +466,80 @@ function buildElevation(svg) {
     },
   };
 }
-window.FlechaArt = { buildCompass, buildWireframe, buildDevices, buildInsight, buildProcessMorph, buildElevation };
+/* buildLayers(svg) draws the Services 02 illustration (Development & Build, Option J):
+   the page pulled apart into three floating layers in an isometric view —
+   Structure (markup), Style (design) and Interaction (behavior). Same { render(p) } API. */
+function buildLayers(svg) {
+  const clamp01 = (v) => Math.max(0, Math.min(1, v));
+  const easeOut = (t) => 1 - Math.pow(1 - t, 3);
+  const NS = "http://www.w3.org/2000/svg";
+  const INK = "#141414", G5 = "#7a7a7a", G3 = "#b5b5b5", G1 = "#e8e6e1", PAPER = "#f5f4f0";
+  const parts = [];
+  const el = (tag, attrs) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); svg.appendChild(e); return e; };
+  const draw = (e, s, en) => { e.setAttribute("pathLength", 1); e.style.strokeDasharray = "1 1"; e.style.strokeDashoffset = 1; const f = e.getAttribute("fill"), filled = !!f && f !== "none"; if (filled) e.style.fillOpacity = 0; parts.push({ e, s, en, k: "draw", filled }); return e; };
+  const fade = (e, s, en) => { e.style.opacity = 0; parts.push({ e, s, en, k: "fade" }); return e; };
+  const line = (x1, y1, x2, y2, stroke, w = 1) => el("line", { x1, y1, x2, y2, stroke, "stroke-width": w, "stroke-linecap": "round", fill: "none" });
+  const path = (d, stroke, w = 1, fill = "none") => el("path", { d, stroke, "stroke-width": w, fill, "stroke-linecap": "round", "stroke-linejoin": "round" });
+  const text = (x, y, str, cls = "", anchor = "start", size) => { const t = el("text", { x, y, "text-anchor": anchor, class: cls }); t.textContent = str; if (size) t.style.fontSize = size + "px"; return t; };
+
+  // isometric projection: (u, v) across a layer, z = how high the layer floats
+  const W = 140, D = 100, c = Math.cos(Math.PI / 6), cx = 183, cy0 = 236;
+  const P = (u, v, z) => [cx + (u - v) * c, cy0 + (u + v) * 0.5 - z];
+  const poly = (pts) => "M" + pts.map((q) => q.map((n) => n.toFixed(1)).join(" ")).join(" L") + " Z";
+  const seg = (u1, v1, u2, v2, z, stroke, w, st, en) => { const a = P(u1, v1, z), b = P(u2, v2, z); return draw(line(a[0], a[1], b[0], b[1], stroke, w), st, en); };
+  const box = (u, v, w, d, z, stroke, sw, st, en, fill = "none") => draw(path(poly([P(u, v, z), P(u + w, v, z), P(u + w, v + d, z), P(u, v + d, z)]), stroke, sw, fill), st, en);
+  const Z = [0, 86, 172];
+
+  // dashed alignment lines between the layers
+  [[0, 0], [W, 0], [0, D], [W, D]].forEach(([u, v], i) => {
+    const a = P(u, v, Z[0]), b = P(u, v, Z[2]);
+    const l = line(a[0], a[1], b[0], b[1], G3, 0.6); l.setAttribute("stroke-dasharray", "2 3");
+    fade(l, 0.02 + i * 0.02, 0.1 + i * 0.02);
+  });
+  // 1 — structure: the bare layout
+  box(0, 0, W, D, Z[0], INK, 1.1, 0.06, 0.18, PAPER);
+  box(10, 8, W - 20, 12, Z[0], G5, 0.7, 0.16, 0.22);
+  box(10, 28, 66, 34, Z[0], G5, 0.7, 0.18, 0.24);
+  box(84, 28, 46, 34, Z[0], G5, 0.7, 0.2, 0.26);
+  [0, 1, 2].forEach((i) => box(10 + i * 41, 70, 36, 22, Z[0], G5, 0.7, 0.22 + i * 0.02, 0.28 + i * 0.02));
+  // 2 — style: type, image and color
+  box(0, 0, W, D, Z[1], INK, 1.1, 0.32, 0.44, PAPER);
+  seg(12, 34, 70, 34, Z[1], INK, 4, 0.42, 0.48);
+  seg(12, 42, 56, 42, Z[1], INK, 4, 0.44, 0.5);
+  seg(12, 52, 64, 52, Z[1], G3, 1.6, 0.46, 0.5);
+  box(84, 28, 46, 34, Z[1], G5, 0.8, 0.46, 0.52, G1);
+  [INK, "#3a3a3a", G5, G1].forEach((f, i) => box(12 + i * 12, 74, 9, 9, i ? G3 : INK, 0.6, 0.5 + i * 0.02, 0.54 + i * 0.02, f));
+  // 3 — interaction: a button, its focus ring and a cursor
+  box(0, 0, W, D, Z[2], INK, 1.1, 0.56, 0.68, PAPER);
+  box(12, 40, 34, 12, Z[2], INK, 0.9, 0.66, 0.72, INK);
+  const ring = path(poly([P(8, 36, Z[2]), P(50, 36, Z[2]), P(50, 56, Z[2]), P(8, 56, Z[2])]), INK, 0.6);
+  ring.setAttribute("stroke-dasharray", "2 2"); fade(ring, 0.72, 0.76);
+  const [qx, qy] = P(44, 54, Z[2]);
+  draw(path(`M${qx} ${qy} l0 14 l4 -4 l3 7 l2.5 -1 l-3 -7 l5.5 0 Z`, INK, 0.9, PAPER), 0.74, 0.8);
+  box(84, 30, 40, 10, Z[2], G5, 0.7, 0.7, 0.76);
+  seg(84, 50, 124, 50, Z[2], G3, 1.6, 0.72, 0.76);
+  // labels
+  [["INTERACTION", "Behavior", Z[2]], ["STYLE", "Design", Z[1]], ["STRUCTURE", "Markup", Z[0]]].forEach(([lab, sub, z], i) => {
+    const [x, y] = P(W, 0, z), st = 0.8 + i * 0.03;
+    draw(line(x + 4, y, x + 18, y, G5, 0.6), st, st + 0.04);
+    fade(text(x + 22, y - 1, lab, "", "start", 5.5), st + 0.02, st + 0.06);
+    fade(text(x + 22, y + 11, sub, "serif-i", "start", 11), st + 0.03, st + 0.07);
+  });
+
+  let last = -1;
+  return {
+    render(p) {
+      if (Math.abs(p - last) < 0.002) return;
+      last = p;
+      parts.forEach(({ e, s, en, k, filled }) => {
+        const t = easeOut(clamp01((p - s) / (en - s)));
+        if (k === "draw") { e.style.strokeDashoffset = 1 - t; e.style.visibility = t > 0.001 ? "" : "hidden"; if (filled) e.style.fillOpacity = t; }
+        else e.style.opacity = t;
+      });
+    },
+  };
+}
+window.FlechaArt = { buildCompass, buildWireframe, buildDevices, buildInsight, buildProcessMorph, buildElevation, buildLayers };
 
 document.addEventListener("DOMContentLoaded", () => {
 
