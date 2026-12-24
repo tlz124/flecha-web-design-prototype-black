@@ -539,7 +539,80 @@ function buildLayers(svg) {
     },
   };
 }
-window.FlechaArt = { buildCompass, buildWireframe, buildDevices, buildInsight, buildProcessMorph, buildElevation, buildLayers };
+/* buildCardSpec(svg) draws the Services 03 illustration (Brand & Visual Identity, Option Q):
+   a business card front drawn as a print specification — trim, bleed and safe-area
+   lines, crop marks, measured size, and callouts for logo, type and color.
+   The logo is a neutral sample client mark, not Flecha's. Same { render(p) } API. */
+function buildCardSpec(svg) {
+  const clamp01 = (v) => Math.max(0, Math.min(1, v));
+  const easeOut = (t) => 1 - Math.pow(1 - t, 3);
+  const NS = "http://www.w3.org/2000/svg";
+  const INK = "#141414", G5 = "#7a7a7a", G3 = "#b5b5b5", G1 = "#e8e6e1";
+  const parts = [];
+  const el = (tag, attrs) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); svg.appendChild(e); return e; };
+  const draw = (e, s, en) => { e.setAttribute("pathLength", 1); e.style.strokeDasharray = "1 1"; e.style.strokeDashoffset = 1; const f = e.getAttribute("fill"), filled = !!f && f !== "none"; if (filled) e.style.fillOpacity = 0; parts.push({ e, s, en, k: "draw", filled }); return e; };
+  const fade = (e, s, en) => { e.style.opacity = 0; parts.push({ e, s, en, k: "fade" }); return e; };
+  const line = (x1, y1, x2, y2, stroke, w = 1) => el("line", { x1, y1, x2, y2, stroke, "stroke-width": w, "stroke-linecap": "round", fill: "none" });
+  const path = (d, stroke, w = 1, fill = "none") => el("path", { d, stroke, "stroke-width": w, fill, "stroke-linecap": "round", "stroke-linejoin": "round" });
+  const box = (x, y, w, h, stroke, sw = 1, fill = "none") => path(`M${x} ${y} h${w} v${h} h${-w} Z`, stroke, sw, fill);
+  const circle = (cx, cy, r, stroke, w = 1, fill = "none") => el("circle", { cx, cy, r, stroke, "stroke-width": w, fill, transform: `rotate(-90 ${cx} ${cy})` });
+  const text = (x, y, str, cls = "", anchor = "start", size) => { const t = el("text", { x, y, "text-anchor": anchor, class: cls }); t.textContent = str; if (size) t.style.fontSize = size + "px"; return t; };
+  const dashed = (e, pattern) => { e.setAttribute("stroke-dasharray", pattern); return e; };
+  const label = (x1, y1, x2, y2, lab, note, st) => {
+    draw(path(`M${x1} ${y1} L${x2} ${y2} H${x2 + 10}`, G5, 0.6), st, st + 0.05);
+    fade(circle(x1, y1, 1.6, INK, 1, INK), st, st + 0.03);
+    fade(text(x2 + 14, y2 - 1, lab, "", "start", 5.5), st + 0.02, st + 0.06);
+    fade(text(x2 + 14, y2 + 11, note, "serif-i", "start", 11), st + 0.03, st + 0.07);
+  };
+
+  const X = 72, Y = 128, W = 196, H = 112;
+  // bleed, trim and safe area
+  fade(dashed(box(X - 8, Y - 8, W + 16, H + 16, G3, 0.6), "4 3"), 0.02, 0.1);
+  draw(box(X, Y, W, H, INK, 1.1), 0.06, 0.2);
+  fade(dashed(box(X + 12, Y + 12, W - 24, H - 24, G3, 0.6), "1 2.5"), 0.16, 0.24);
+  // crop marks
+  [[X, Y, -1, -1], [X + W, Y, 1, -1], [X, Y + H, -1, 1], [X + W, Y + H, 1, 1]].forEach(([x, y, sx, sy], i) => {
+    draw(path(`M${x + sx * 12} ${y} H${x + sx * 26} M${x} ${y + sy * 12} V${y + sy * 26}`, INK, 0.6), 0.2 + i * 0.02, 0.26 + i * 0.02);
+  });
+  // a sample client mark: ring, tinted half-disc, dot
+  const mx = X + 42, my = Y + 46, r = 17;
+  draw(circle(mx, my, r, INK, 0.9), 0.3, 0.38);
+  draw(path(`M${mx} ${my - r} A${r} ${r} 0 0 0 ${mx} ${my + r} Z`, INK, 0.7, G1), 0.34, 0.4);
+  draw(circle(mx + r * 0.43, my, r * 0.2, INK, 0.7, INK), 0.38, 0.42);
+  // name, title, contact lines, two colour chips
+  draw(line(X + 74, Y + 42, X + 156, Y + 42, INK, 3), 0.42, 0.48);
+  draw(line(X + 74, Y + 52, X + 130, Y + 52, G3, 1.4), 0.44, 0.48);
+  [0, 1, 2].forEach((i) => draw(line(X + 74, Y + 74 + i * 8, X + 74 + [70, 58, 64][i], Y + 74 + i * 8, G3, 1.2), 0.46 + i * 0.02, 0.5 + i * 0.02));
+  draw(box(X + W - 34, Y + H - 24, 9, 9, G5, 0.6, G1), 0.5, 0.54);
+  draw(box(X + W - 23, Y + H - 24, 9, 9, INK, 0.6, G5), 0.52, 0.56);
+  // dimensions
+  draw(line(X, Y - 36, X + W, Y - 36, G5, 0.6), 0.56, 0.61);
+  draw(path(`M${X} ${Y - 39} V${Y - 33} M${X + W} ${Y - 39} V${Y - 33}`, G5, 0.6), 0.59, 0.62);
+  fade(text(X + W / 2, Y - 40, "3.5 IN", "", "middle", 6), 0.6, 0.63);
+  draw(line(X - 38, Y, X - 38, Y + H, G5, 0.6), 0.58, 0.63);
+  draw(path(`M${X - 41} ${Y} H${X - 35} M${X - 41} ${Y + H} H${X - 35}`, G5, 0.6), 0.61, 0.64);
+  fade(text(X - 43, Y + H / 2 + 2, "2 IN", "", "end", 6), 0.62, 0.65);
+  // callouts
+  label(X + 59, Y + 40, X + W + 34, Y - 4, "LOGO", "Primary mark", 0.66);
+  label(X + 156, Y + 42, X + W + 34, Y + 46, "TYPE", "Serif · 9 pt", 0.72);
+  label(X + W - 14, Y + H - 20, X + W + 34, Y + H + 18, "COLOR", "Two-tone", 0.78);
+  // legend
+  fade(text(X, Y + H + 52, "— TRIM     - - BLEED     ··· SAFE AREA", "", "start", 5.5), 0.84, 0.9);
+
+  let last = -1;
+  return {
+    render(p) {
+      if (Math.abs(p - last) < 0.002) return;
+      last = p;
+      parts.forEach(({ e, s, en, k, filled }) => {
+        const t = easeOut(clamp01((p - s) / (en - s)));
+        if (k === "draw") { e.style.strokeDashoffset = 1 - t; e.style.visibility = t > 0.001 ? "" : "hidden"; if (filled) e.style.fillOpacity = t; }
+        else e.style.opacity = t;
+      });
+    },
+  };
+}
+window.FlechaArt = { buildCompass, buildWireframe, buildDevices, buildInsight, buildProcessMorph, buildElevation, buildLayers, buildCardSpec };
 
 document.addEventListener("DOMContentLoaded", () => {
 
