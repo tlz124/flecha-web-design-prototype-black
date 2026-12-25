@@ -612,7 +612,82 @@ function buildCardSpec(svg) {
     },
   };
 }
-window.FlechaArt = { buildCompass, buildWireframe, buildDevices, buildInsight, buildProcessMorph, buildElevation, buildLayers, buildCardSpec };
+/* buildScoredResults(svg) draws the Services 04 illustration (Search & Performance, Option X):
+   a search listing where every result carries its own small speed dial. The fastest
+   site (96) ranks first in crisp ink; slower sites (71, 48) sit lower and fade.
+   No real search engine is shown. Same { render(p) } API. */
+function buildScoredResults(svg) {
+  const clamp01 = (v) => Math.max(0, Math.min(1, v));
+  const easeOut = (t) => 1 - Math.pow(1 - t, 3);
+  const NS = "http://www.w3.org/2000/svg";
+  const INK = "#141414", G5 = "#7a7a7a", G3 = "#b5b5b5", G1 = "#e8e6e1", PAPER = "#f5f4f0";
+  const parts = [], needles = [];
+  const el = (tag, attrs) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); svg.appendChild(e); return e; };
+  const draw = (e, s, en) => { e.setAttribute("pathLength", 1); e.style.strokeDasharray = "1 1"; e.style.strokeDashoffset = 1; const f = e.getAttribute("fill"), filled = !!f && f !== "none"; if (filled) e.style.fillOpacity = 0; parts.push({ e, s, en, k: "draw", filled }); return e; };
+  const fade = (e, s, en) => { e.style.opacity = 0; parts.push({ e, s, en, k: "fade" }); return e; };
+  const line = (x1, y1, x2, y2, stroke, w = 1) => el("line", { x1, y1, x2, y2, stroke, "stroke-width": w, "stroke-linecap": "round", fill: "none" });
+  const path = (d, stroke, w = 1, fill = "none") => el("path", { d, stroke, "stroke-width": w, fill, "stroke-linecap": "round", "stroke-linejoin": "round" });
+  const circle = (cx, cy, r, stroke, w = 1, fill = "none") => el("circle", { cx, cy, r, stroke, "stroke-width": w, fill, transform: `rotate(-90 ${cx} ${cy})` });
+  const text = (x, y, str, cls = "", anchor = "start", size) => { const t = el("text", { x, y, "text-anchor": anchor, class: cls }); t.textContent = str; if (size) t.style.fontSize = size + "px"; return t; };
+
+  // a small hairline half-dial whose needle sweeps up to val
+  const gauge = (cx, cy, R, val, st, ink, zone) => {
+    const pt = (v, rad) => { const a = Math.PI + (v / 100) * Math.PI; return [cx + rad * Math.cos(a), cy + rad * Math.sin(a)]; };
+    if (zone) {
+      const r2 = R * 0.86, z0 = pt(90, R), z1 = pt(100, R), z2 = pt(100, r2), z3 = pt(90, r2);
+      draw(path(`M${z0[0]} ${z0[1]} A${R} ${R} 0 0 1 ${z1[0]} ${z1[1]} L${z2[0]} ${z2[1]} A${r2} ${r2} 0 0 0 ${z3[0]} ${z3[1]} Z`, G5, 0.5, G1), st + 0.18, st + 0.24);
+    }
+    const a0 = pt(0, R), a1 = pt(100, R);
+    draw(path(`M${a0[0]} ${a0[1]} A${R} ${R} 0 0 1 ${a1[0]} ${a1[1]}`, ink, 1), st, st + 0.14);
+    draw(line(cx - R - 6, cy, cx + R + 6, cy, G3, 0.6), st + 0.08, st + 0.16);
+    for (let v = 0; v <= 100; v += 10) {
+      const p = pt(v, R), q = pt(v, R - R * 0.12);
+      draw(line(p[0], p[1], q[0], q[1], ink, 0.7), st + 0.1 + v * 0.001, st + 0.14 + v * 0.001);
+    }
+    const nd = path(`M${cx} ${cy} L${cx - R * 0.8} ${cy}`, ink, 1.2);
+    fade(nd, st + 0.2, st + 0.24);
+    needles.push({ e: nd, cx, cy, val, s: st + 0.22 });
+    draw(circle(cx, cy, 2.2, ink, 0.8, PAPER), st + 0.22, st + 0.28);
+  };
+
+  const X = 48, W = 196;
+  // search bar
+  draw(path(`M${X + 11} 64 H${X + W + 80} a11 11 0 0 1 0 22 H${X + 11} a11 11 0 0 1 0 -22 Z`, INK, 0.9), 0.02, 0.14);
+  draw(circle(X + 17, 74, 3.6, INK, 0.8), 0.12, 0.16);
+  draw(line(X + 19.6, 76.6, X + 23, 80, INK, 0.8), 0.14, 0.17);
+  draw(line(X + 31, 75, X + 100, 75, G5, 1.1), 0.16, 0.2);
+  // three results, fastest first
+  [[112, 96, INK, G5, G3], [196, 71, G3, G3, G1], [280, 48, G1, G1, G1]].forEach(([y, val, t, u, d], i) => {
+    const st = 0.2 + i * 0.14;
+    draw(line(X - 6, y - 12, X + W + 96, y - 12, G1, 1), st - 0.02, st + 0.04);
+    draw(circle(X + 4, y + 2, 3.2, u, 0.7, i === 0 ? G1 : "none"), st, st + 0.04);
+    draw(line(X + 12, y + 2, X + 84, y + 2, u, 1), st + 0.02, st + 0.06);
+    draw(line(X, y + 17, X + [140, 124, 132][i], y + 17, t, i === 0 ? 3 : 2.2), st + 0.04, st + 0.1);
+    [0, 1].forEach((j) => draw(line(X, y + 30 + j * 8, X + [180, 150][j] - i * 10, y + 30 + j * 8, d, 1), st + 0.06 + j * 0.02, st + 0.11 + j * 0.02));
+    const gx = X + W + 52, gy = y + 34;
+    gauge(gx, gy, 30, val, st + 0.04, i === 0 ? INK : i === 1 ? G5 : G3, i === 0);
+    fade(text(gx, gy + 14, String(val), i === 0 ? "serif" : "serif-i", "middle", 13), st + 0.3, st + 0.36);
+    fade(text(X - 14, y + 20, "0" + (i + 1), "", "end", 6), st + 0.06, st + 0.1);
+  });
+
+  let last = -1;
+  return {
+    render(p) {
+      if (Math.abs(p - last) < 0.002) return;
+      last = p;
+      parts.forEach(({ e, s, en, k, filled }) => {
+        const t = easeOut(clamp01((p - s) / (en - s)));
+        if (k === "draw") { e.style.strokeDashoffset = 1 - t; e.style.visibility = t > 0.001 ? "" : "hidden"; if (filled) e.style.fillOpacity = t; }
+        else e.style.opacity = t;
+      });
+      needles.forEach(({ e, cx, cy, val, s }) => {
+        const t = easeOut(clamp01((p - s) / 0.3));
+        e.setAttribute("transform", `rotate(${(t * val * 1.8).toFixed(2)} ${cx} ${cy})`);
+      });
+    },
+  };
+}
+window.FlechaArt = { buildCompass, buildWireframe, buildDevices, buildInsight, buildProcessMorph, buildElevation, buildLayers, buildCardSpec, buildScoredResults };
 
 document.addEventListener("DOMContentLoaded", () => {
 
