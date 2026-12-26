@@ -687,7 +687,85 @@ function buildScoredResults(svg) {
     },
   };
 }
-window.FlechaArt = { buildCompass, buildWireframe, buildDevices, buildInsight, buildProcessMorph, buildElevation, buildLayers, buildCardSpec, buildScoredResults };
+/* buildCheckout(svg) draws the Services 05 illustration (E-Commerce, Option B):
+   a checkout panel — two items, subtotal and shipping, the total, a payment card,
+   a lock and a Pay button — with callouts for total, payment and security.
+   No real store is shown. Same { render(p) } API. */
+function buildCheckout(svg) {
+  const clamp01 = (v) => Math.max(0, Math.min(1, v));
+  const easeOut = (t) => 1 - Math.pow(1 - t, 3);
+  const NS = "http://www.w3.org/2000/svg";
+  const INK = "#141414", G5 = "#7a7a7a", G3 = "#b5b5b5", G1 = "#e8e6e1", PAPER = "#f5f4f0";
+  const parts = [];
+  const el = (tag, attrs) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); svg.appendChild(e); return e; };
+  const draw = (e, s, en) => { e.setAttribute("pathLength", 1); e.style.strokeDasharray = "1 1"; e.style.strokeDashoffset = 1; const f = e.getAttribute("fill"), filled = !!f && f !== "none"; if (filled) e.style.fillOpacity = 0; parts.push({ e, s, en, k: "draw", filled }); return e; };
+  const fade = (e, s, en) => { e.style.opacity = 0; parts.push({ e, s, en, k: "fade" }); return e; };
+  const line = (x1, y1, x2, y2, stroke, w = 1) => el("line", { x1, y1, x2, y2, stroke, "stroke-width": w, "stroke-linecap": "round", fill: "none" });
+  const path = (d, stroke, w = 1, fill = "none") => el("path", { d, stroke, "stroke-width": w, fill, "stroke-linecap": "round", "stroke-linejoin": "round" });
+  const box = (x, y, w, h, stroke, sw = 1, fill = "none") => path(`M${x} ${y} h${w} v${h} h${-w} Z`, stroke, sw, fill);
+  const circle = (cx, cy, r, stroke, w = 1, fill = "none") => el("circle", { cx, cy, r, stroke, "stroke-width": w, fill, transform: `rotate(-90 ${cx} ${cy})` });
+  const text = (x, y, str, cls = "", anchor = "start", size) => { const t = el("text", { x, y, "text-anchor": anchor, class: cls }); t.textContent = str; if (size) t.style.fontSize = size + "px"; return t; };
+  const label = (x1, y1, x2, y2, lab, note, st) => {
+    draw(path(`M${x1} ${y1} L${x2} ${y2} H${x2 + 10}`, G5, 0.6), st, st + 0.05);
+    fade(circle(x1, y1, 1.6, INK, 1, INK), st, st + 0.03);
+    fade(text(x2 + 14, y2 - 1, lab, "", "start", 5.5), st + 0.02, st + 0.06);
+    fade(text(x2 + 14, y2 + 11, note, "serif-i", "start", 11), st + 0.03, st + 0.07);
+  };
+
+  const X = 72, Y = 52, W = 208, H = 290;
+  draw(box(X, Y, W, H, INK, 1.1), 0.02, 0.16);
+  fade(text(X + 16, Y + 28, "Checkout", "serif", "start", 17), 0.12, 0.18);
+  fade(text(X + W - 16, Y + 27, "2 ITEMS", "", "end", 5.5), 0.14, 0.2);
+  draw(line(X + 16, Y + 38, X + W - 16, Y + 38, INK, 0.7), 0.16, 0.22);
+  // two items
+  [["$148", 0], ["$64", 1]].forEach(([price, i]) => {
+    const y = Y + 50 + i * 36, st = 0.22 + i * 0.06;
+    draw(box(X + 16, y, 24, 24, G5, 0.6, G1), st, st + 0.06);
+    draw(line(X + 50, y + 8, X + 50 + [70, 56][i], y + 8, INK, 1.8), st + 0.02, st + 0.07);
+    draw(line(X + 50, y + 17, X + 50 + [40, 48][i], y + 17, G3, 1), st + 0.03, st + 0.07);
+    fade(text(X + W - 16, y + 15, price, "serif", "end", 12), st + 0.04, st + 0.08);
+  });
+  // subtotal, shipping, total
+  draw(line(X + 16, Y + 122, X + W - 16, Y + 122, G1, 1), 0.34, 0.38);
+  [["SUBTOTAL", "$212"], ["SHIPPING", "FREE"]].forEach(([l, v], i) => {
+    fade(text(X + 16, Y + 138 + i * 13, l, "", "start", 5.5), 0.36 + i * 0.02, 0.4 + i * 0.02);
+    fade(text(X + W - 16, Y + 138 + i * 13, v, "", "end", 5.5), 0.37 + i * 0.02, 0.41 + i * 0.02);
+  });
+  draw(line(X + 16, Y + 162, X + W - 16, Y + 162, INK, 0.7), 0.4, 0.44);
+  fade(text(X + 16, Y + 182, "TOTAL", "", "start", 6), 0.42, 0.46);
+  fade(text(X + W - 16, Y + 186, "$212", "serif", "end", 22), 0.44, 0.5);
+  // payment card
+  const cx = X + 16, cy = Y + 200;
+  draw(path(`M${cx + 4} ${cy} h96 a4 4 0 0 1 4 4 v48 a4 4 0 0 1 -4 4 h-96 a4 4 0 0 1 -4 -4 v-48 a4 4 0 0 1 4 -4 Z`, INK, 0.8, PAPER), 0.48, 0.58);
+  draw(box(cx + 10, cy + 12, 14, 10, G5, 0.6, G1), 0.56, 0.6);
+  [0, 1, 2, 3].forEach((i) => draw(line(cx + 10 + i * 22, cy + 36, cx + 26 + i * 22, cy + 36, i === 3 ? INK : G3, 1.4), 0.58 + i * 0.015, 0.62 + i * 0.015));
+  draw(line(cx + 10, cy + 46, cx + 40, cy + 46, G3, 1), 0.62, 0.65);
+  // lock + pay button
+  const lx = X + W - 52, ly = cy + 10;
+  draw(path(`M${lx + 3} ${ly + 8} v-3 a5 5 0 0 1 10 0 v3`, INK, 0.8), 0.6, 0.64);
+  draw(box(lx, ly + 8, 16, 12, INK, 0.8, G1), 0.62, 0.66);
+  draw(box(X + 16, Y + H - 30, W - 32, 18, INK, 0.8, INK), 0.66, 0.72);
+  const pay = fade(text(X + W / 2, Y + H - 18.5, "PAY $212", "", "middle", 6), 0.7, 0.74);
+  pay.style.fill = "#ffffff";
+  // callouts
+  label(X + W - 16, Y + 180, X + W + 18, Y + 168, "TOTAL", "No surprises", 0.76);
+  label(cx + 104, cy + 30, X + W + 18, cy + 40, "PAYMENT", "Card & wallet", 0.8);
+  label(lx + 16, ly + 12, X + W + 18, ly - 10, "SECURE", "Encrypted", 0.84);
+
+  let last = -1;
+  return {
+    render(p) {
+      if (Math.abs(p - last) < 0.002) return;
+      last = p;
+      parts.forEach(({ e, s, en, k, filled }) => {
+        const t = easeOut(clamp01((p - s) / (en - s)));
+        if (k === "draw") { e.style.strokeDashoffset = 1 - t; e.style.visibility = t > 0.001 ? "" : "hidden"; if (filled) e.style.fillOpacity = t; }
+        else e.style.opacity = t;
+      });
+    },
+  };
+}
+window.FlechaArt = { buildCompass, buildWireframe, buildDevices, buildInsight, buildProcessMorph, buildElevation, buildLayers, buildCardSpec, buildScoredResults, buildCheckout };
 
 document.addEventListener("DOMContentLoaded", () => {
 
