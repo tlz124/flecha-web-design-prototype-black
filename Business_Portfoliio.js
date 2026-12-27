@@ -765,7 +765,81 @@ function buildCheckout(svg) {
     },
   };
 }
-window.FlechaArt = { buildCompass, buildWireframe, buildDevices, buildInsight, buildProcessMorph, buildElevation, buildLayers, buildCardSpec, buildScoredResults, buildCheckout };
+/* buildCareCycle(svg) draws the Services 06 illustration (Care & Maintenance, Option F):
+   the website at the centre of a circular arrow that keeps going round, with the four
+   kinds of care on the circle — updates, security, backups and content — each with a
+   small icon and label. Same { render(p) } API. */
+function buildCareCycle(svg) {
+  const clamp01 = (v) => Math.max(0, Math.min(1, v));
+  const easeOut = (t) => 1 - Math.pow(1 - t, 3);
+  const NS = "http://www.w3.org/2000/svg";
+  const INK = "#141414", G3 = "#b5b5b5", G1 = "#e8e6e1", PAPER = "#f5f4f0";
+  const parts = [];
+  const el = (tag, attrs) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); svg.appendChild(e); return e; };
+  const draw = (e, s, en) => { e.setAttribute("pathLength", 1); e.style.strokeDasharray = "1 1"; e.style.strokeDashoffset = 1; const f = e.getAttribute("fill"), filled = !!f && f !== "none"; if (filled) e.style.fillOpacity = 0; parts.push({ e, s, en, k: "draw", filled }); return e; };
+  const fade = (e, s, en) => { e.style.opacity = 0; parts.push({ e, s, en, k: "fade" }); return e; };
+  const line = (x1, y1, x2, y2, stroke, w = 1) => el("line", { x1, y1, x2, y2, stroke, "stroke-width": w, "stroke-linecap": "round", fill: "none" });
+  const path = (d, stroke, w = 1, fill = "none") => el("path", { d, stroke, "stroke-width": w, fill, "stroke-linecap": "round", "stroke-linejoin": "round" });
+  const box = (x, y, w, h, stroke, sw = 1, fill = "none") => path(`M${x} ${y} h${w} v${h} h${-w} Z`, stroke, sw, fill);
+  const circle = (cx, cy, r, stroke, w = 1, fill = "none") => el("circle", { cx, cy, r, stroke, "stroke-width": w, fill, transform: `rotate(-90 ${cx} ${cy})` });
+  const text = (x, y, str, cls = "", anchor = "start", size) => { const t = el("text", { x, y, "text-anchor": anchor, class: cls }); t.textContent = str; if (size) t.style.fontSize = size + "px"; return t; };
+
+  const cx = 200, cy = 206, R = 116;
+  // the website in the middle
+  const X = cx - 64, Y = cy - 50, W = 128, H = 100;
+  draw(box(X, Y, W, H, INK, 1.1), 0.02, 0.16);
+  draw(line(X, Y + 16, X + W, Y + 16, INK, 0.7), 0.1, 0.18);
+  [0, 1, 2].forEach((i) => fade(circle(X + 9 + i * 8, Y + 8, 2, G3, 0.8), 0.14, 0.18));
+  draw(line(X + 16, Y + 38, X + 16 + W * 0.42, Y + 38, INK, 4), 0.18, 0.24);
+  draw(line(X + 16, Y + 50, X + 16 + W * 0.3, Y + 50, INK, 4), 0.2, 0.26);
+  draw(line(X + 16, Y + 64, X + 16 + W * 0.36, Y + 64, G3, 1.4), 0.22, 0.27);
+  draw(box(X + 16, Y + 74, W * 0.2, 11, INK, 0.7, INK), 0.24, 0.3);
+  // the cycle: four arcs between the stations, each ending in an arrowhead
+  const P = (deg) => [cx + R * Math.cos(deg * Math.PI / 180), cy + R * Math.sin(deg * Math.PI / 180)];
+  [-90, 0, 90, 180].forEach((a, i) => {
+    const s = P(a + 13), e = P(a + 77), st = 0.22 + i * 0.06;
+    draw(path(`M${s[0]} ${s[1]} A${R} ${R} 0 0 1 ${e[0]} ${e[1]}`, INK, 0.9), st, st + 0.1);
+    const ang = (a + 77) * Math.PI / 180, tg = [-Math.sin(ang), Math.cos(ang)], nm = [Math.cos(ang), Math.sin(ang)];
+    draw(path(`M${e[0] - tg[0] * 6 + nm[0] * 3.5} ${e[1] - tg[1] * 6 + nm[1] * 3.5} L${e[0]} ${e[1]} L${e[0] - tg[0] * 6 - nm[0] * 3.5} ${e[1] - tg[1] * 6 - nm[1] * 3.5}`, INK, 0.9), st + 0.08, st + 0.12);
+  });
+  // the four stations, each with its icon
+  const node = (deg, st, icon) => { const [x, y] = P(deg); draw(circle(x, y, 15, INK, 0.9, PAPER), st, st + 0.06); icon(x, y, st + 0.04); return [x, y]; };
+  const up = node(-90, 0.5, (x, y, st) => {                     // updates: refresh arrow
+    const r = 7, s = [x + r * Math.cos(-0.3), y + r * Math.sin(-0.3)], e = [x + r * Math.cos(4.4), y + r * Math.sin(4.4)];
+    draw(path(`M${s[0]} ${s[1]} A${r} ${r} 0 1 1 ${e[0]} ${e[1]}`, INK, 0.9), st, st + 0.05);
+    draw(path(`M${s[0] - 3.5} ${s[1] - 2} L${s[0]} ${s[1]} L${s[0] + 2} ${s[1] - 3.5}`, INK, 0.9), st + 0.03, st + 0.06);
+  });
+  const sec = node(0, 0.56, (x, y, st) => {                     // security: shield with a tick
+    draw(path(`M${x} ${y - 9} L${x + 7} ${y - 6} V${y} C${x + 7} ${y + 5} ${x + 3.5} ${y + 8} ${x} ${y + 9.5} C${x - 3.5} ${y + 8} ${x - 7} ${y + 5} ${x - 7} ${y} V${y - 6} Z`, INK, 0.9, G1), st, st + 0.06);
+    draw(path(`M${x - 3} ${y} l2.2 2.4 l4 -4.6`, INK, 0.9), st + 0.04, st + 0.07);
+  });
+  const bak = node(90, 0.62, (x, y, st) => {                    // backups: a stack of disks
+    draw(path(`M${x - 7} ${y - 6} A7 2.6 0 0 1 ${x + 7} ${y - 6} A7 2.6 0 0 1 ${x - 7} ${y - 6} V${y + 6} A7 2.6 0 0 0 ${x + 7} ${y + 6} V${y - 6} M${x - 7} ${y} A7 2.6 0 0 0 ${x + 7} ${y}`, INK, 0.85, G1), st, st + 0.07);
+  });
+  const con = node(180, 0.68, (x, y, st) => {                   // content: a pencil
+    draw(path(`M${x - 6} ${y + 7} L${x - 5} ${y + 3} L${x + 4} ${y - 6} L${x + 7} ${y - 3} L${x - 2} ${y + 6} Z M${x + 2} ${y - 4} l3 3 M${x - 5} ${y + 3} l3 3`, INK, 0.85, PAPER), st, st + 0.07);
+  });
+  // labels
+  const lab = (x, y, a, t1, t2, st) => { fade(text(x, y, t1, "", a, 5.5), st, st + 0.04); fade(text(x, y + 12, t2, "serif-i", a, 11), st + 0.01, st + 0.05); };
+  lab(up[0], up[1] - 30, "middle", "UPDATES", "Always current", 0.76);
+  lab(sec[0] + 22, sec[1] - 4, "start", "SECURITY", "Monitored", 0.8);
+  lab(bak[0], bak[1] + 28, "middle", "BACKUPS", "Every night", 0.84);
+  lab(con[0] - 22, con[1] - 4, "end", "CONTENT", "On request", 0.88);
+
+  let last = -1;
+  return {
+    render(p) {
+      if (Math.abs(p - last) < 0.002) return;
+      last = p;
+      parts.forEach(({ e, s, en, k, filled }) => {
+        const t = easeOut(clamp01((p - s) / (en - s)));
+        if (k === "draw") { e.style.strokeDashoffset = 1 - t; e.style.visibility = t > 0.001 ? "" : "hidden"; if (filled) e.style.fillOpacity = t; }
+        else e.style.opacity = t;
+      });
+    },
+  };
+}
+window.FlechaArt = { buildCompass, buildWireframe, buildDevices, buildInsight, buildProcessMorph, buildElevation, buildLayers, buildCardSpec, buildScoredResults, buildCheckout, buildCareCycle };
 
 document.addEventListener("DOMContentLoaded", () => {
 
