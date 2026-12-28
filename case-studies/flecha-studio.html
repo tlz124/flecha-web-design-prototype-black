@@ -17,7 +17,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Manrope:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="../Business_Portfolio.css">
   <link rel="stylesheet" href="Case_Study.css">
@@ -41,6 +41,24 @@
       </nav>
 
       <a href="../index.html#contact" class="btn btn--outline-light nav__cta">Start a Project</a>
+
+      <!-- ===== DESKTOP ONLY: menu button + "index card" menu (Option E) ===== -->
+      <button class="nav__menu-btn only-desktop" id="deskMenuBtn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="deskMenu">
+        <span></span><span></span><span></span>
+      </button>
+      <div class="desk-menu only-desktop" id="deskMenu" aria-hidden="true">
+        <p class="desk-menu__label">On this site</p>
+        <nav class="desk-menu__links" aria-label="Site menu">
+          <a href="../index.html#intro">The Studio<small>Who we are</small></a>
+          <a href="../index.html#services">Services<small>What we do</small></a>
+          <a href="../index.html#work">Work<small>Recent projects</small></a>
+          <a href="flecha-studio.html" class="is-current" aria-current="page">Case study<small>Behind the scenes</small></a>
+          <a href="../index.html#process">Process<small>Idea to launch</small></a>
+          <a href="../index.html#engagements">Engagements<small>Ways to work together</small></a>
+          <a href="../index.html#faq">FAQ<small>Common questions</small></a>
+        </nav>
+        <a href="../index.html#contact" class="desk-menu__cta">Start a Project <span class="arrow">&rarr;</span></a>
+      </div>
 
       <button class="nav__toggle" id="navToggle" aria-label="Open menu" aria-expanded="false">
         <span></span><span></span>
@@ -188,18 +206,18 @@
           <section class="cs-chapter" id="design" data-chapter="Design">
             <p class="cs-chapter__num">04 — Design</p>
             <h2 class="cs-chapter__title">An editorial system <em>in black and white.</em></h2>
-            <p>We designed the site like a printed publication: a classic serif for headlines and a clean sans-serif for everything you read and tap.</p>
+            <p>The whole site is set in one engineered type family: IBM Plex Sans for headlines and everything you read, and IBM Plex Mono for the small labels and numbers, like the notes on a technical drawing.</p>
 
             <div class="cs-type">
               <div class="cs-type__card">
-                <p class="cs-type__sample cs-type__sample--serif">Aa</p>
-                <p class="cs-type__name">Cormorant Garamond</p>
-                <p class="cs-type__use">Headlines &amp; quotes: elegant, with a long history in fine printing.</p>
+                <p class="cs-type__sample cs-type__sample--display">Aa</p>
+                <p class="cs-type__name">IBM Plex Sans</p>
+                <p class="cs-type__use">Headlines &amp; body text: precise and plain-spoken, easy to read at any size.</p>
               </div>
               <div class="cs-type__card">
-                <p class="cs-type__sample cs-type__sample--sans">Aa</p>
-                <p class="cs-type__name">Manrope</p>
-                <p class="cs-type__use">Body text, labels &amp; buttons: modern, open, easy to read small.</p>
+                <p class="cs-type__sample cs-type__sample--mono">Aa</p>
+                <p class="cs-type__name">IBM Plex Mono</p>
+                <p class="cs-type__use">Labels, numbers &amp; buttons: a drafter’s hand, with every character the same width.</p>
               </div>
             </div>
 
