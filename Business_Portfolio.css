@@ -1310,3 +1310,8 @@ em { font-style: italic; }
   .process-top .section-title { font-size: 1.6rem; }
   .step h3 { font-size: 1.3rem; }
 }
+
+/* Section labels: no numbers; the small chevron from the logo marks the hero line */
+.eyebrow__mark { display: inline-block; margin-right: 0.35em; color: var(--white); }
+/* "Flecha" and "arrow" stay italic in the intro, but in the same colour as the sentence */
+.statement em { color: inherit; }
