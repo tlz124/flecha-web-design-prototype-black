@@ -1148,7 +1148,7 @@ document.addEventListener("DOMContentLoaded", () => {
       }
       form.reset();
       if (isMobile()) document.activeElement?.blur();  // close the phone keyboard
-      status.textContent = "Thank you — your inquiry has been received. We'll be in touch within one business day.";
+      status.textContent = "Thanks, we've got your message. We'll reply within one business day.";
     } catch (err) {
       status.textContent = "Something went wrong. Please email us directly at hello@flechawebdesign.com.";
     } finally {
