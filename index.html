@@ -32,10 +32,11 @@
       </a>
 
       <nav class="nav__links" aria-label="Primary">
-        <a href="#services">Services</a>
         <a href="#work">Work</a>
+        <a href="#services">Services</a>
         <a href="#process">Process</a>
-        <a href="#engagements">Engagements</a>
+        <a href="#about">About</a>
+        <a href="#engagements">Pricing</a>
         <a href="#faq">FAQ</a>
       </nav>
 
@@ -49,11 +50,12 @@
         <p class="desk-menu__label">On this site</p>
         <nav class="desk-menu__links" aria-label="Site menu">
           <a href="#intro">The Studio<small>Who we are</small></a>
-          <a href="#services">Services<small>What we do</small></a>
           <a href="#work">Work<small>Recent projects</small></a>
           <a href="case-studies/flecha-studio.html">Case study<small>Behind the scenes</small></a>
-          <a href="#process">Process<small>Idea to launch</small></a>
-          <a href="#engagements">Engagements<small>Ways to work together</small></a>
+          <a href="#services">Services<small>What we do</small></a>
+          <a href="#process">Process<small>How a project runs</small></a>
+          <a href="#about">About<small>Who you'll work with</small></a>
+          <a href="#engagements">Pricing<small>Ways to work together</small></a>
           <a href="#faq">FAQ<small>Common questions</small></a>
         </nav>
         <a href="#contact" class="desk-menu__cta">Start a project <span class="arrow">&rarr;</span></a>
@@ -68,10 +70,11 @@
   <!-- ===== MOBILE ONLY: full-screen menu ===== -->
   <div class="mobile-menu only-mobile" id="mobileMenu" aria-hidden="true">
     <nav class="mobile-menu__links" aria-label="Mobile">
-      <a href="#services">Services</a>
       <a href="#work">Work</a>
+      <a href="#services">Services</a>
       <a href="#process">Process</a>
-      <a href="#engagements">Engagements</a>
+      <a href="#about">About</a>
+      <a href="#engagements">Pricing</a>
       <a href="#faq">FAQ</a>
       <a href="#contact">Contact</a>
     </nav>
@@ -125,14 +128,6 @@
       </a>
     </section>
 
-    <!-- ===================== MARQUEE ===================== -->
-    <div class="marquee" aria-hidden="true">
-      <div class="marquee__track">
-        <span>Law Firms</span><b>›</b><span>Real Estate</span><b>›</b><span>Medical &amp; Dental</span><b>›</b><span>Financial Advisors</span><b>›</b><span>Architecture</span><b>›</b><span>Hospitality</span><b>›</b><span>Construction</span><b>›</b><span>Consulting</span><b>›</b><span>Retail</span><b>›</b><span>Restaurants</span><b>›</b>
-        <span>Law Firms</span><b>›</b><span>Real Estate</span><b>›</b><span>Medical &amp; Dental</span><b>›</b><span>Financial Advisors</span><b>›</b><span>Architecture</span><b>›</b><span>Hospitality</span><b>›</b><span>Construction</span><b>›</b><span>Consulting</span><b>›</b><span>Retail</span><b>›</b><span>Restaurants</span><b>›</b>
-      </div>
-    </div>
-
     <!-- ===================== INTRO / STATEMENT ===================== -->
     <section class="section section--light" id="intro">
       <div class="container intro">
@@ -148,72 +143,6 @@
             Every site is designed from scratch and coded by hand. That keeps it fast, and fast sites are easier to find on Google.
           </p>
         </div>
-      </div>
-    </section>
-
-    <!-- ===================== SERVICES ===================== -->
-    <section class="section section--light section--bordered" id="services">
-      <div class="container">
-        <div class="section-head">
-          <h2 class="section-title reveal">What we do</h2>
-        </div>
-
-        <ol class="services">
-          <li class="service reveal">
-            <h3 class="service__title">Custom Website Design</h3>
-            <p class="service__desc">A layout designed for your business, not adapted from a theme.</p>
-            <!-- Service 01 illustration (architect's elevation), drawn by Business_Portfoliio.js -->
-            <figure class="service__art">
-              <svg data-art="buildElevation" viewBox="36 48 344 330" role="img" aria-label="Line drawing of a web page drawn like an architect's elevation, with dimension lines and a title block marked Bespoke"></svg>
-            </figure>
-            <span class="service__arrow">&rarr;</span>
-          </li>
-          <li class="service reveal">
-            <h3 class="service__title">Development &amp; Build</h3>
-            <p class="service__desc">Coded by hand, so it loads quickly and works properly on every screen.</p>
-            <!-- Service 02 illustration (exploded layers), drawn by Business_Portfoliio.js -->
-            <figure class="service__art">
-              <svg data-art="buildLayers" viewBox="78 56 316 303" role="img" aria-label="Line drawing of a web page separated into three floating layers labeled Structure, Style and Interaction"></svg>
-            </figure>
-            <span class="service__arrow">&rarr;</span>
-          </li>
-          <li class="service reveal">
-            <h3 class="service__title">Brand &amp; Visual Identity</h3>
-            <p class="service__desc">A logo, fonts and colors that look like they belong together, wherever they appear.</p>
-            <!-- Service 03 illustration (business card print spec, sample logo), drawn by Business_Portfoliio.js -->
-            <figure class="service__art">
-              <svg data-art="buildCardSpec" viewBox="8 10 372 357" role="img" aria-label="Line drawing of a business card print specification with crop marks, bleed and safe-area lines, and callouts for logo, type and color"></svg>
-            </figure>
-            <span class="service__arrow">&rarr;</span>
-          </li>
-          <li class="service reveal">
-            <h3 class="service__title">Search &amp; Performance</h3>
-            <p class="service__desc">Making sure your site is fast and shows up when people search for what you do.</p>
-            <!-- Service 04 illustration (scored search results), drawn by Business_Portfoliio.js -->
-            <figure class="service__art">
-              <svg data-art="buildScoredResults" viewBox="22 40 330 317" role="img" aria-label="Line drawing of a search results list where each result has a small speed dial; the fastest site, scoring 96, ranks first"></svg>
-            </figure>
-            <span class="service__arrow">&rarr;</span>
-          </li>
-          <li class="service reveal">
-            <h3 class="service__title">E-Commerce</h3>
-            <p class="service__desc">An online store that is easy to shop, with secure checkout and stock you can manage yourself.</p>
-            <!-- Service 05 illustration (checkout panel), drawn by Business_Portfoliio.js -->
-            <figure class="service__art">
-              <svg data-art="buildCheckout" viewBox="56 42 320 307" role="img" aria-label="Line drawing of an online checkout panel with two items, a total of 212 dollars, a payment card, a lock and a Pay button"></svg>
-            </figure>
-            <span class="service__arrow">&rarr;</span>
-          </li>
-          <li class="service reveal">
-            <h3 class="service__title">Care &amp; Maintenance</h3>
-            <p class="service__desc">We keep your site updated and backed up, and make changes whenever you ask.</p>
-            <!-- Service 06 illustration (care cycle), drawn by Business_Portfoliio.js -->
-            <figure class="service__art">
-              <svg data-art="buildCareCycle" viewBox="10 26 380 365" role="img" aria-label="Line drawing of a website circled by a continuous arrow, with four stations for updates, security, backups and content"></svg>
-            </figure>
-            <span class="service__arrow">&rarr;</span>
-          </li>
-        </ol>
       </div>
     </section>
 
@@ -353,25 +282,69 @@
       </div>
     </section>
 
-    <!-- ===================== STATS ===================== -->
-    <section class="stats section--dark">
-      <div class="container stats__grid">
-        <div class="stat reveal">
-          <span class="stat__num" data-count="100" data-suffix="%">0</span>
-          <span class="stat__label">Sites built from scratch</span>
+    <!-- ===================== SERVICES ===================== -->
+    <section class="section section--light section--bordered" id="services">
+      <div class="container">
+        <div class="section-head">
+          <h2 class="section-title reveal">What we do</h2>
         </div>
-        <div class="stat reveal">
-          <span class="stat__num" data-count="2" data-prefix="&lt;" data-suffix="s">0</span>
-          <span class="stat__label">Target page load time</span>
-        </div>
-        <div class="stat reveal">
-          <span class="stat__num" data-count="90" data-suffix="+">0</span>
-          <span class="stat__label">Speed score we aim for</span>
-        </div>
-        <div class="stat reveal">
-          <span class="stat__num" data-count="1">0</span>
-          <span class="stat__label">Person you deal with, start to finish</span>
-        </div>
+
+        <ol class="services">
+          <li class="service reveal">
+            <h3 class="service__title">Custom Website Design</h3>
+            <p class="service__desc">A layout designed for your business, not adapted from a theme.</p>
+            <!-- Service 01 illustration (architect's elevation), drawn by Business_Portfoliio.js -->
+            <figure class="service__art">
+              <svg data-art="buildElevation" viewBox="36 48 344 330" role="img" aria-label="Line drawing of a web page drawn like an architect's elevation, with dimension lines and a title block marked Bespoke"></svg>
+            </figure>
+            <span class="service__arrow">&rarr;</span>
+          </li>
+          <li class="service reveal">
+            <h3 class="service__title">Development &amp; Build</h3>
+            <p class="service__desc">Coded by hand, so it loads quickly and works properly on every screen.</p>
+            <!-- Service 02 illustration (exploded layers), drawn by Business_Portfoliio.js -->
+            <figure class="service__art">
+              <svg data-art="buildLayers" viewBox="78 56 316 303" role="img" aria-label="Line drawing of a web page separated into three floating layers labeled Structure, Style and Interaction"></svg>
+            </figure>
+            <span class="service__arrow">&rarr;</span>
+          </li>
+          <li class="service reveal">
+            <h3 class="service__title">Brand &amp; Visual Identity</h3>
+            <p class="service__desc">A logo, fonts and colors that look like they belong together, wherever they appear.</p>
+            <!-- Service 03 illustration (business card print spec, sample logo), drawn by Business_Portfoliio.js -->
+            <figure class="service__art">
+              <svg data-art="buildCardSpec" viewBox="8 10 372 357" role="img" aria-label="Line drawing of a business card print specification with crop marks, bleed and safe-area lines, and callouts for logo, type and color"></svg>
+            </figure>
+            <span class="service__arrow">&rarr;</span>
+          </li>
+          <li class="service reveal">
+            <h3 class="service__title">Search &amp; Performance</h3>
+            <p class="service__desc">Making sure your site is fast and shows up when people search for what you do.</p>
+            <!-- Service 04 illustration (scored search results), drawn by Business_Portfoliio.js -->
+            <figure class="service__art">
+              <svg data-art="buildScoredResults" viewBox="22 40 330 317" role="img" aria-label="Line drawing of a search results list where each result has a small speed dial; the fastest site, scoring 96, ranks first"></svg>
+            </figure>
+            <span class="service__arrow">&rarr;</span>
+          </li>
+          <li class="service reveal">
+            <h3 class="service__title">E-Commerce</h3>
+            <p class="service__desc">An online store that is easy to shop, with secure checkout and stock you can manage yourself.</p>
+            <!-- Service 05 illustration (checkout panel), drawn by Business_Portfoliio.js -->
+            <figure class="service__art">
+              <svg data-art="buildCheckout" viewBox="56 42 320 307" role="img" aria-label="Line drawing of an online checkout panel with two items, a total of 212 dollars, a payment card, a lock and a Pay button"></svg>
+            </figure>
+            <span class="service__arrow">&rarr;</span>
+          </li>
+          <li class="service reveal">
+            <h3 class="service__title">Care &amp; Maintenance</h3>
+            <p class="service__desc">We keep your site updated and backed up, and make changes whenever you ask.</p>
+            <!-- Service 06 illustration (care cycle), drawn by Business_Portfoliio.js -->
+            <figure class="service__art">
+              <svg data-art="buildCareCycle" viewBox="10 26 380 365" role="img" aria-label="Line drawing of a website circled by a continuous arrow, with four stations for updates, security, backups and content"></svg>
+            </figure>
+            <span class="service__arrow">&rarr;</span>
+          </li>
+        </ol>
       </div>
     </section>
 
@@ -381,7 +354,7 @@
          drawing morphs from each step to the next.
          The tall .process-scroll wrapper provides the scroll distance;
          .process-sticky is what stays on screen. -->
-    <section class="section--light process-section" id="process">
+    <section class="section--light section--bordered process-section" id="process">
       <div class="process-scroll" id="processScroll">
         <div class="process-sticky">
           <div class="container process-frame">
@@ -444,6 +417,28 @@
       </div>
     </section>
 
+    <!-- ===================== ABOUT ===================== -->
+    <!-- To add your photo: save it as images/about/portrait.jpg (a tall photo works best).
+         It appears over the placeholder automatically. -->
+    <section class="section section--dark about" id="about">
+      <div class="container about__grid">
+        <figure class="about__photo reveal">
+          <div class="about__placeholder" aria-hidden="true">
+            <svg viewBox="0 0 300 120"><polyline points="20,10 70,60 20,110" /><polyline points="110,10 160,60 110,110" /><polyline points="200,10 250,60 200,110" /></svg>
+          </div>
+          <img src="images/about/portrait.jpg" alt="Portrait of the founder of Flecha Web Design" onerror="this.remove()">
+        </figure>
+        <div class="about__text">
+          <h2 class="section-title reveal">Who you'll work with</h2>
+          <!-- Add your name and role here when you're ready, e.g.
+               <p class="about__name reveal">Your Name <span>Founder, designer and developer</span></p> -->
+          <!-- Replace this paragraph with a few sentences in your own words. -->
+          <p class="about__body reveal">Flecha is an independent studio. You talk directly with our team, from the first call through launch and after.</p>
+          <a href="#contact" class="link-underline reveal">Start a project</a>
+        </div>
+      </div>
+    </section>
+
     <!-- ===================== ENGAGEMENTS ===================== -->
     <section class="section section--light section--bordered" id="engagements">
       <div class="container">
@@ -451,14 +446,14 @@
           <h2 class="section-title reveal">Three ways to work together</h2>
         </div>
 
-        <!-- Add your pricing inside .tier__price when ready, e.g. "From $2,500" -->
+        <!-- Pricing: replace each "From $—" with your starting price, e.g. "From $2,500" -->
         <p class="swipe-hint swipe-hint--dark only-mobile" aria-hidden="true">Swipe to compare <span>&rarr;</span></p>
 
-        <!-- Desktop: three columns. Mobile: swipe carousel, opens on "Signature". -->
+        <!-- Desktop: three columns. Mobile: swipe carousel. -->
         <div class="tiers carousel" id="tiersTrack">
           <article class="tier reveal">
             <p class="tier__name">Essential</p>
-            <p class="tier__price">Inquire</p>
+            <p class="tier__price">From $—</p>
             <p class="tier__for">For new or small businesses that need a professional site.</p>
             <ul>
               <li>Up to 5 custom pages</li>
@@ -467,13 +462,12 @@
               <li>Foundational SEO setup</li>
               <li>30 days post-launch support</li>
             </ul>
-            <a href="#contact" class="btn btn--outline-dark">Get Started</a>
+            <a href="#contact" class="btn btn--outline-dark">Get started</a>
           </article>
 
-          <article class="tier tier--featured reveal">
-            <span class="tier__badge">Most requested</span>
+          <article class="tier reveal">
             <p class="tier__name">Signature</p>
-            <p class="tier__price">Inquire</p>
+            <p class="tier__price">From $—</p>
             <p class="tier__for">For businesses that need more pages and ongoing help.</p>
             <ul>
               <li>Up to 12 custom pages</li>
@@ -483,12 +477,12 @@
               <li>Content management training</li>
               <li>90 days post-launch support</li>
             </ul>
-            <a href="#contact" class="btn btn--light">Get Started</a>
+            <a href="#contact" class="btn btn--outline-dark">Get started</a>
           </article>
 
           <article class="tier reveal">
             <p class="tier__name">Bespoke</p>
-            <p class="tier__price">Custom</p>
+            <p class="tier__price">From $—</p>
             <p class="tier__for">For larger organizations with online stores, booking or other systems to connect.</p>
             <ul>
               <li>Unlimited pages &amp; templates</li>
@@ -497,21 +491,10 @@
               <li>Priority timeline</li>
               <li>Ongoing retainer available</li>
             </ul>
-            <a href="#contact" class="btn btn--outline-dark">Let's Talk</a>
+            <a href="#contact" class="btn btn--outline-dark">Let's talk</a>
           </article>
         </div>
         <div class="carousel-dots carousel-dots--dark only-mobile" data-track="tiersTrack" aria-hidden="true"></div>
-      </div>
-    </section>
-
-    <!-- ===================== QUOTE / PHILOSOPHY ===================== -->
-    <section class="philosophy section--dark">
-      <div class="container">
-        <svg class="philosophy__mark" viewBox="0 0 300 120" aria-hidden="true"><polyline points="20,10 70,60 20,110" /><polyline points="110,10 160,60 110,110" /><polyline points="200,10 250,60 200,110" /></svg>
-        <blockquote class="philosophy__quote reveal">
-          A good website has one job: getting the right people to contact you.
-        </blockquote>
-        <p class="philosophy__cite reveal">Flecha Web Design</p>
       </div>
     </section>
 
@@ -612,10 +595,11 @@
           <span class="nav__wordmark">FLECHA<span class="nav__wordmark-sub">Web Design</span></span>
         </a>
         <nav class="footer__nav" aria-label="Footer">
-          <a href="#services">Services</a>
           <a href="#work">Work</a>
+          <a href="#services">Services</a>
           <a href="#process">Process</a>
-          <a href="#engagements">Engagements</a>
+          <a href="#about">About</a>
+          <a href="#engagements">Pricing</a>
           <a href="#contact">Contact</a>
         </nav>
       </div>
