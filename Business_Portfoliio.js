@@ -71,8 +71,6 @@ function buildCompass(svg, opts = {}) {
   draw(path(`M${H[0] - 4} ${H[1] - 34} h8 v-14 h-8 z`, INK), 0.14, 0.22);
   fade(circle(P[0], P[1], 2.2, INK, 1, INK), 0.48, 0.52);
   fade(circle(cx, cy, 2.2, INK, 1, INK), 0.2, 0.24);
-  fade(text(24, 386, "Fig. 01 — Survey", "cap"), 0.9, 1);
-  fade(text(376, 386, "R = 108", "", "end"), 0.9, 1);
 
   let last = -1;
   return {
@@ -132,17 +130,6 @@ function buildWireframe(svg, opts = {}) {
     const st = 0.68 + i * 0.04;
     draw(rect(gx + i * col * 4 + 2, fy + 180, col * 4 - 6, 34, G5, 0.9), st, st + 0.08);
   });
-  // numbered designer's notes
-  const note = (n, x, y, tx, ty, st) => {
-    draw(line(x, y, tx, ty, G5, 0.7), st, st + 0.05);
-    fade(circle(tx, ty, 7, INK, 0.9, PAPER), st + 0.04, st + 0.07);
-    fade(text(tx, ty + 2.6, n, "", "middle"), st + 0.05, st + 0.08);
-  };
-  note("1", gx, fy + 74, fx - 22, fy + 60, 0.82);
-  note("2", gx + 58, fy + 160, fx - 22, fy + 200, 0.86);
-  note("3", ix + iw, iy + ih, fx + fw + 22, fy + 170, 0.9);
-  fade(text(24, 386, "Fig. 02 — Wireframe", "cap"), 0.9, 1);
-  fade(text(376, 386, "v2 · desktop", "", "end"), 0.92, 1);
 
   let last = -1;
   return {
@@ -201,8 +188,6 @@ function buildDevices(svg, opts = {}) {
     draw(path(`M${cx - 7} ${cy} l5 5 l10 -11`, INK, 1.4), st, st + 0.05);
     fade(text(cx + 12, cy + 3, lab), st + 0.02, st + 0.06);
   });
-  fade(text(24, 386, "Fig. 03 — Responsive", "cap"), 0.9, 1);
-  fade(text(376, 386, "3 / 3 passed", "", "end"), 0.92, 1);
 
   let last = -1;
   return {
@@ -272,8 +257,6 @@ function buildInsight(svg, opts = {}) {
     fade(text(x + (i ? 10 : 0), iy + 6, lab, "", "start", 6), st, st + 0.04);
     fade(text(x + (i ? 10 : 0), iy + 24, val, "serif-i", "start", 14), st + 0.02, st + 0.06);
   });
-  fade(text(24, 386, "Fig. 04 — Insight", "cap"), 0.9, 1);
-  fade(text(376, 386, "after launch", "", "end"), 0.92, 1);
 
   let last = -1;
   return {
@@ -398,7 +381,7 @@ function buildProcessMorph(svg) {
 }
 /* buildElevation(svg) draws the Services 01 illustration (Custom Website Design, Option D):
    a web page drawn like an architect's elevation, with floor lines, dimension
-   lines, a section marker and a title block marked "Bespoke". Same { render(p) } API. */
+   lines. Same { render(p) } API. */
 function buildElevation(svg) {
   const clamp01 = (v) => Math.max(0, Math.min(1, v));
   const easeOut = (t) => 1 - Math.pow(1 - t, 3);
@@ -420,7 +403,6 @@ function buildElevation(svg) {
   [[0.08, "NAV"], [0.46, "HERO"], [0.74, "SERVICES"]].forEach(([f, lab], i) => {
     const y = Y + H * f, st = 0.14 + i * 0.05;
     draw(line(X, y, X + W, y, G5, 0.8), st, st + 0.08);
-    fade(text(X + W + 8, y + (i ? -4 : 6), lab, "", "start", 5.5), st + 0.06, st + 0.1);
   });
   // contents
   draw(box(X + 12, Y + 6, 18, 8, INK, 0.8), 0.3, 0.34);
@@ -439,19 +421,6 @@ function buildElevation(svg) {
   const dx = X - 20;
   draw(line(dx, Y, dx, Y + H * 0.46, G5, 0.7), 0.62, 0.7);
   draw(path(`M${dx - 4} ${Y} H${dx + 4} M${dx - 4} ${Y + H * 0.46} H${dx + 4}`, G5, 0.7), 0.66, 0.7);
-  fade(text(dx - 6, Y + H * 0.23, "FOLD", "", "end", 5.5), 0.68, 0.72);
-  // section marker
-  draw(circle(X + W + 30, Y + H * 0.6, 9, INK, 0.9), 0.7, 0.76);
-  fade(text(X + W + 30, Y + H * 0.6 + 4, "A", "serif", "middle", 11), 0.74, 0.78);
-  draw(line(X + W + 4, Y + H * 0.6, X + W + 21, Y + H * 0.6, INK, 0.8), 0.72, 0.76);
-  // title block
-  const tx = 262, ty = 330;
-  draw(box(tx, ty, 112, 40, INK, 0.9), 0.76, 0.84);
-  draw(line(tx, ty + 16, tx + 112, ty + 16, INK, 0.6), 0.8, 0.84);
-  draw(line(tx + 62, ty + 16, tx + 62, ty + 40, INK, 0.6), 0.82, 0.86);
-  fade(text(tx + 6, ty + 11, "FLECHA — DWG 01", "", "start", 5.5), 0.84, 0.88);
-  fade(text(tx + 6, ty + 33, "Bespoke", "serif-i", "start", 12), 0.86, 0.9);
-  fade(text(tx + 68, ty + 31, "SCALE 1:1", "", "start", 5.5), 0.86, 0.9);
 
   let last = -1;
   return {
@@ -518,13 +487,6 @@ function buildLayers(svg) {
   draw(path(`M${qx} ${qy} l0 14 l4 -4 l3 7 l2.5 -1 l-3 -7 l5.5 0 Z`, INK, 0.9, PAPER), 0.74, 0.8);
   box(84, 30, 40, 10, Z[2], G5, 0.7, 0.7, 0.76);
   seg(84, 50, 124, 50, Z[2], G3, 1.6, 0.72, 0.76);
-  // labels
-  [["INTERACTION", "Behavior", Z[2]], ["STYLE", "Design", Z[1]], ["STRUCTURE", "Markup", Z[0]]].forEach(([lab, sub, z], i) => {
-    const [x, y] = P(W, 0, z), st = 0.8 + i * 0.03;
-    draw(line(x + 4, y, x + 18, y, G5, 0.6), st, st + 0.04);
-    fade(text(x + 22, y - 1, lab, "", "start", 5.5), st + 0.02, st + 0.06);
-    fade(text(x + 22, y + 11, sub, "serif-i", "start", 11), st + 0.03, st + 0.07);
-  });
 
   let last = -1;
   return {
@@ -541,7 +503,7 @@ function buildLayers(svg) {
 }
 /* buildCardSpec(svg) draws the Services 03 illustration (Brand & Visual Identity, Option Q):
    a business card front drawn as a print specification — trim, bleed and safe-area
-   lines, crop marks, measured size, and callouts for logo, type and color.
+   lines, crop marks and measured size.
    The logo is a neutral sample client mark, not Flecha's. Same { render(p) } API. */
 function buildCardSpec(svg) {
   const clamp01 = (v) => Math.max(0, Math.min(1, v));
@@ -558,12 +520,6 @@ function buildCardSpec(svg) {
   const circle = (cx, cy, r, stroke, w = 1, fill = "none") => el("circle", { cx, cy, r, stroke, "stroke-width": w, fill, transform: `rotate(-90 ${cx} ${cy})` });
   const text = (x, y, str, cls = "", anchor = "start", size) => { const t = el("text", { x, y, "text-anchor": anchor, class: cls }); t.textContent = str; if (size) t.style.fontSize = size + "px"; return t; };
   const dashed = (e, pattern) => { e.setAttribute("stroke-dasharray", pattern); return e; };
-  const label = (x1, y1, x2, y2, lab, note, st) => {
-    draw(path(`M${x1} ${y1} L${x2} ${y2} H${x2 + 10}`, G5, 0.6), st, st + 0.05);
-    fade(circle(x1, y1, 1.6, INK, 1, INK), st, st + 0.03);
-    fade(text(x2 + 14, y2 - 1, lab, "", "start", 5.5), st + 0.02, st + 0.06);
-    fade(text(x2 + 14, y2 + 11, note, "serif-i", "start", 11), st + 0.03, st + 0.07);
-  };
 
   const X = 72, Y = 128, W = 196, H = 112;
   // bleed, trim and safe area
@@ -592,12 +548,6 @@ function buildCardSpec(svg) {
   draw(line(X - 38, Y, X - 38, Y + H, G5, 0.6), 0.58, 0.63);
   draw(path(`M${X - 41} ${Y} H${X - 35} M${X - 41} ${Y + H} H${X - 35}`, G5, 0.6), 0.61, 0.64);
   fade(text(X - 43, Y + H / 2 + 2, "2 IN", "", "end", 6), 0.62, 0.65);
-  // callouts
-  label(X + 59, Y + 40, X + W + 34, Y - 4, "LOGO", "Primary mark", 0.66);
-  label(X + 156, Y + 42, X + W + 34, Y + 46, "TYPE", "Serif · 9 pt", 0.72);
-  label(X + W - 14, Y + H - 20, X + W + 34, Y + H + 18, "COLOR", "Two-tone", 0.78);
-  // legend
-  fade(text(X, Y + H + 52, "— TRIM     - - BLEED     ··· SAFE AREA", "", "start", 5.5), 0.84, 0.9);
 
   let last = -1;
   return {
@@ -667,7 +617,6 @@ function buildScoredResults(svg) {
     const gx = X + W + 52, gy = y + 34;
     gauge(gx, gy, 30, val, st + 0.04, i === 0 ? INK : i === 1 ? G5 : G3, i === 0);
     fade(text(gx, gy + 14, String(val), i === 0 ? "serif" : "serif-i", "middle", 13), st + 0.3, st + 0.36);
-    fade(text(X - 14, y + 20, "0" + (i + 1), "", "end", 6), st + 0.06, st + 0.1);
   });
 
   let last = -1;
@@ -689,7 +638,7 @@ function buildScoredResults(svg) {
 }
 /* buildCheckout(svg) draws the Services 05 illustration (E-Commerce, Option B):
    a checkout panel — two items, subtotal and shipping, the total, a payment card,
-   a lock and a Pay button — with callouts for total, payment and security.
+   a lock and a Pay button.
    No real store is shown. Same { render(p) } API. */
 function buildCheckout(svg) {
   const clamp01 = (v) => Math.max(0, Math.min(1, v));
@@ -705,12 +654,6 @@ function buildCheckout(svg) {
   const box = (x, y, w, h, stroke, sw = 1, fill = "none") => path(`M${x} ${y} h${w} v${h} h${-w} Z`, stroke, sw, fill);
   const circle = (cx, cy, r, stroke, w = 1, fill = "none") => el("circle", { cx, cy, r, stroke, "stroke-width": w, fill, transform: `rotate(-90 ${cx} ${cy})` });
   const text = (x, y, str, cls = "", anchor = "start", size) => { const t = el("text", { x, y, "text-anchor": anchor, class: cls }); t.textContent = str; if (size) t.style.fontSize = size + "px"; return t; };
-  const label = (x1, y1, x2, y2, lab, note, st) => {
-    draw(path(`M${x1} ${y1} L${x2} ${y2} H${x2 + 10}`, G5, 0.6), st, st + 0.05);
-    fade(circle(x1, y1, 1.6, INK, 1, INK), st, st + 0.03);
-    fade(text(x2 + 14, y2 - 1, lab, "", "start", 5.5), st + 0.02, st + 0.06);
-    fade(text(x2 + 14, y2 + 11, note, "serif-i", "start", 11), st + 0.03, st + 0.07);
-  };
 
   const X = 72, Y = 52, W = 208, H = 290;
   draw(box(X, Y, W, H, INK, 1.1), 0.02, 0.16);
@@ -747,10 +690,6 @@ function buildCheckout(svg) {
   draw(box(X + 16, Y + H - 30, W - 32, 18, INK, 0.8, INK), 0.66, 0.72);
   const pay = fade(text(X + W / 2, Y + H - 18.5, "PAY $212", "", "middle", 6), 0.7, 0.74);
   pay.style.fill = "#ffffff";
-  // callouts
-  label(X + W - 16, Y + 180, X + W + 18, Y + 168, "TOTAL", "No surprises", 0.76);
-  label(cx + 104, cy + 30, X + W + 18, cy + 40, "PAYMENT", "Card & wallet", 0.8);
-  label(lx + 16, ly + 12, X + W + 18, ly - 10, "SECURE", "Encrypted", 0.84);
 
   let last = -1;
   return {
@@ -768,7 +707,7 @@ function buildCheckout(svg) {
 /* buildCareCycle(svg) draws the Services 06 illustration (Care & Maintenance, Option F):
    the website at the centre of a circular arrow that keeps going round, with the four
    kinds of care on the circle — updates, security, backups and content — each with a
-   small icon and label. Same { render(p) } API. */
+   small icon and a one-word label. Same { render(p) } API. */
 function buildCareCycle(svg) {
   const clamp01 = (v) => Math.max(0, Math.min(1, v));
   const easeOut = (t) => 1 - Math.pow(1 - t, 3);
@@ -820,7 +759,7 @@ function buildCareCycle(svg) {
     draw(path(`M${x - 6} ${y + 7} L${x - 5} ${y + 3} L${x + 4} ${y - 6} L${x + 7} ${y - 3} L${x - 2} ${y + 6} Z M${x + 2} ${y - 4} l3 3 M${x - 5} ${y + 3} l3 3`, INK, 0.85, PAPER), st, st + 0.07);
   });
   // labels
-  const lab = (x, y, a, t1, t2, st) => { fade(text(x, y, t1, "", a, 5.5), st, st + 0.04); fade(text(x, y + 12, t2, "serif-i", a, 11), st + 0.01, st + 0.05); };
+  const lab = (x, y, a, t1, t2, st) => { fade(text(x, y, t1, "", a, 5.5), st, st + 0.04); };
   lab(up[0], up[1] - 30, "middle", "UPDATES", "Always current", 0.76);
   lab(sec[0] + 22, sec[1] - 4, "start", "SECURITY", "Monitored", 0.8);
   lab(bak[0], bak[1] + 28, "middle", "BACKUPS", "Every night", 0.84);
@@ -1001,25 +940,10 @@ document.addEventListener("DOMContentLoaded", () => {
   }));
   const updateProcessLine = updateProcess;   // used by the shared scroll loop
 
-  /* ---------- Services: each drawing draws itself once its row scrolls into view ---------- */
+  /* ---------- Services: each drawing is shown finished (only the Process drawing animates) ---------- */
   document.querySelectorAll(".service__art svg[data-art]").forEach((svg) => {
     const build = window.FlechaArt[svg.dataset.art];
-    if (!build) return;
-    const art = build(svg);
-    if (REDUCED || !("IntersectionObserver" in window)) { art.render(1); return; }
-    art.render(0);
-    const io = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return;
-      io.disconnect();
-      const t0 = performance.now(), dur = isMobile() ? 2200 : 2600;
-      const tick = (now) => {
-        const p = clamp01((now - t0) / dur);
-        art.render(p);
-        if (p < 1) requestAnimationFrame(tick);
-      };
-      requestAnimationFrame(tick);
-    }, { threshold: 0.5 });
-    io.observe(svg);
+    if (build) build(svg).render(1);
   });
 
   /* ---------- FAQ accordion ---------- */
